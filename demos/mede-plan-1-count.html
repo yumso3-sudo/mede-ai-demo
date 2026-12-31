@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="ko" data-plan="1">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>MEDE · 1안 · 매대 거치형 · AI 보고 시험</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#162f35;--sub:#536b70;--line:#dbe5e4;--soft:#f1f6f5;--accent:#006c58;--dark:#084d43;--tint:#e2f4ed;--down:#bf492e;--warn:#a16111;--warning:#fff3da}
+html[data-plan="2"]{--accent:#2452a3;--dark:#183f83;--tint:#eaf1ff;--soft:#f1f5fa}
+body{margin:0;background:#f0f4f4;color:var(--ink);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,select{border:1px solid #ccd9d9;background:white;font-weight:650;cursor:pointer;border-radius:10px;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px}
+button:hover{border-color:var(--accent);color:var(--accent)}button:active{transform:translateY(1px)}button:disabled{opacity:.54;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #edb553;outline-offset:2px}
+svg{display:block}svg.icon{width:18px;height:18px;flex:none}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.primary:hover{background:var(--dark)}
+.wrap{width:min(1144px,94%);margin:auto}header{background:#102e32;color:white}.top,.brand,nav,.title,.intro,.meta,.actions,#legend,footer,.filters,.tagline,.delta,.subline,.number,.tiny{display:flex;align-items:center}
+.top{min-height:66px}.brand{gap:10px;letter-spacing:.045em;font-weight:860;font:800 22px Arial,sans-serif}.brand svg{width:34px;fill:#7de1bd}html[data-plan="2"] .brand svg{fill:#9bc0ff}
+.plan{padding-left:18px;margin-left:19px;font-size:14px;color:#d9e7e8;border-left:1px solid #496265}
+nav{margin-left:auto;height:66px;gap:24px}nav button{background:none;border:none;border-bottom:3px solid transparent;color:#b6c8c8;height:100%;border-radius:0;padding:4px 4px 0}
+nav button[aria-current],nav button:hover{border-bottom-color:#8bdfc4;color:white}
+h1,h2,h3,p{margin:0}h1{font-weight:760;font-size:clamp(25px,3.1vw,32px);line-height:1.3;letter-spacing:-.065em;margin-top:5px}h2{font-size:19px;line-height:1.4;letter-spacing:-.045em}h3{font-size:16px;letter-spacing:-.04em}p{line-height:1.65}
+.intro,.title,footer{justify-content:space-between;gap:12px}.intro{padding:23px 0 17px}.actions,.filters{gap:8px}.meta,.quiet,.subline{color:var(--sub);font-size:13px}.meta{gap:11px}.meta span:first-child{font-weight:750;color:var(--accent)}
+#auto b{font-size:12px;background:#eaf0ef;border-radius:5px;padding:2px 6px}#auto[aria-pressed="true"] b{background:var(--accent);color:white}
+#summary{font-size:14px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:white;display:flex;align-items:center;gap:18px;padding:11px 18px;flex-wrap:wrap}
+#summary>span{display:flex;align-items:center;gap:6px}#summary button{margin-left:auto;padding:2px;border:0;font-size:13px;color:var(--accent)}
+#summary strong{font-size:16px}.down{color:var(--down)}.up{color:var(--accent)}.pending{color:var(--warn)}
+.layout{display:grid;grid-template-columns:1.28fr 1fr;gap:18px;align-items:start}.column,.links{display:grid;gap:16px}.panel{border:1px solid var(--line);background:white;border-radius:18px;padding:21px 23px;box-shadow:0 3px 7px #163f4103;min-width:0}.column{min-width:0}
+.mapgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:8px;margin:16px 0 13px;grid-template-areas:"w a b e" "w c d e"}
+.tile{position:relative;display:flex;flex-direction:column;align-items:start;padding:11px 13px;gap:0;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}
+.tile .num{color:var(--sub);font-size:13px;font-weight:750;line-height:1.2}
+.tile strong{font-size:24px;line-height:1.24;letter-spacing:-.04em;margin-top:4px}.tile strong small{font-size:13px;margin-left:2px}.tile .mini{font-size:12px;color:var(--sub);font-weight:500}
+.tile[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}.tile[aria-pressed="true"] :is(.num,.mini){color:#e8fcf6}
+.dot,#legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
+.dot{position:absolute;right:10px;top:11px;box-shadow:0 0 0 2px #ffffffae}.dot.red,#legend span:nth-child(2) i{background:#e46748}.dot.amber,#legend span:nth-child(3) i{background:#e4a33b}
+#legend{gap:15px;font-size:12px;color:var(--sub);flex-wrap:wrap}#legend span{display:flex;align-items:center;gap:6px}#legend .quiet{margin-left:auto;font-size:12px}
+#zones{margin-top:13px}.zone{display:grid;grid-template-columns:33px minmax(0,1fr) 90px 82px 15px;gap:10px;width:100%;padding:11px 9px;text-align:left;border:1px solid transparent}
+.zone+.zone{margin-top:3px}.zone[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);color:var(--dark)}
+.zone .letter{display:grid;place-items:center;font:bold 14px Arial;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:white;color:var(--accent)}
+.zone span{min-width:0}.zone strong,.zone small{display:block}.zone strong{font-size:16px;line-height:1.4}.zone span:nth-child(2) strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.zone small{font-size:12px;font-weight:500;color:var(--sub)}.zone .fig{text-align:right}.zone small.down{color:var(--down);font-weight:bold}.zone small.up{color:var(--accent);font-weight:bold}
+.focus{display:flex;flex-direction:column;gap:16px;outline:none}.focus h2{font-size:24px;overflow-wrap:anywhere}.tagline{font-size:13px;gap:8px;color:var(--accent);margin-bottom:4px;font-weight:bold}
+.badge{display:inline-block;white-space:nowrap;border-radius:6px;font-size:12px;font-weight:750;padding:4px 8px;background:var(--tint);color:var(--dark)}.badge.ask{background:var(--warning);color:#855212}
+.tray{background:#142f31;border-radius:12px;padding:12px 14px;color:#ecffff;position:relative}.tray svg.visual{max-height:184px;width:100%;margin:9px auto 4px}.tray .title{font-size:12px;color:#c3deda}
+.tray button{background:#ffffff12;border-color:#a1c7bb80;color:white;padding:5px 9px;font-size:12px;border-radius:6px}.tray button[aria-pressed="true"]{background:#c7f0de;color:#004637}
+.tray .blank{min-height:134px;display:grid;place-items:center;padding:15px;font-size:14px;color:#eaf6f1}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}.metric{font-size:13px;color:var(--sub)}.metric+.metric{border-left:1px solid var(--line);padding-left:20px}
+.metric strong{display:block;font-size:32px;color:var(--ink);letter-spacing:-.05em;line-height:1.42}.metric strong small{font-size:16px;font-weight:650;margin-left:2px}.metric:first-child strong{color:var(--accent)}.metric .delta{font-size:13px;line-height:1.3;gap:5px}
+.explanation{background:var(--soft);padding:12px 15px;border-radius:10px;font-size:14px;line-height:1.65;color:#2d494d;overflow-wrap:anywhere}.explanation b{color:var(--dark)}.explanation small{display:block;margin-top:5px;font-size:12px;color:var(--sub)}
+.wide{width:100%;padding:12px 16px;font-size:15px}.tiny{justify-content:space-between;gap:8px;color:var(--sub);font-size:13px}.textbutton,footer button{border:0;background:none;padding:0;color:var(--accent);font-size:13px}
+footer{padding:18px 4px 34px;color:var(--sub);font-size:12px}.filters select{font-size:13px;padding:6px 9px;max-width:220px}
+#history .title{flex-wrap:wrap;margin-bottom:10px}.hist{margin-top:18px;border-top:1px solid var(--line)}.hr{display:grid;align-items:center;grid-template-columns:1fr 2fr 1.15fr 1fr 1.55fr 1fr;gap:10px;border-bottom:1px solid var(--line);padding:13px 9px;font-size:14px}
+.hr>*{overflow-wrap:anywhere}.hr.head{background:var(--soft);color:var(--sub);font-size:13px}.hr.edit{background:#f1fbf7}.hr small{display:block;color:var(--sub)}.hr .textbutton{justify-self:end}.nores{padding:40px 0;text-align:center;color:var(--sub)}
+.trace{display:grid;grid-template-columns:35px 1fr;gap:15px;border-bottom:1px solid var(--line);padding:18px 0}.trace:last-child{border:none;padding-bottom:7px}.trace .idx{background:var(--accent);color:white;border-radius:10px;display:grid;place-items:center;width:35px;height:35px;font:bold 15px Arial}.trace p,.data p{font-size:14px;color:var(--sub);margin-top:6px;overflow-wrap:anywhere}.trace b{display:block;font-size:14px;font-weight:650;color:var(--accent);margin-top:5px;overflow-wrap:anywhere}
+.data h3{margin:22px 0 6px}.links{margin:16px 0;gap:8px}.data .quiet{font-size:13px}.layers{grid-template-columns:1.4fr 1fr}
+dialog{border:0;width:min(416px,92vw);padding:25px;border-radius:18px;color:var(--ink);box-shadow:0 24px 80px #0e282833}dialog::backdrop{background:#0b2227a3}dialog p{margin:12px 0 16px;overflow-wrap:anywhere}dialog label{font-weight:700;font-size:14px}#close{border:0;padding:5px}
+.number{gap:6px;margin:8px 0}.number button{font-size:23px;width:52px;line-height:1.2}.number input{text-align:center;min-width:0;width:100%;border-radius:9px;border:1px solid #bbcccc;font-size:25px;font-weight:700;height:50px;appearance:textfield}.number input::-webkit-inner-spin-button{appearance:none}
+#toast{position:fixed;z-index:4;left:50%;bottom:25px;transform:translateX(-50%);background:#102e32;color:white;padding:13px 20px;font-size:14px;box-shadow:0 6px 22px #0002;border-radius:12px;max-width:92%;width:max-content;pointer-events:none} [hidden]{display:none!important}
+@media(min-width:1021px) and (max-height:850px){.top{min-height:54px}nav{height:54px}.intro{padding:13px 0}h1{font-size:26px;margin-top:0}#summary{padding:6px 16px;margin-bottom:12px}.panel{padding:15px 20px}.focus{gap:12px}.tray svg.visual{max-height:134px}.tray{padding:8px 10px}.tile{padding:8px 11px}.mapgrid{margin:11px 0}.metric strong{font-size:28px}.zone{padding:8px 9px}.explanation{padding:9px 12px}.column{gap:10px}}
+@media(max-width:1020px){.wrap{width:95%}.panel{padding:17px}.layout{gap:12px;grid-template-columns:1.18fr 1fr}.mapgrid{gap:6px}.tile{padding:9px}.tile strong{font-size:21px}.zone{gap:5px;grid-template-columns:30px minmax(0,1fr) 78px 69px 14px}.zone strong{font-size:14px}.brand{font-size:20px}.plan{font-size:13px}nav{gap:16px}#unitNote{display:none!important}}
+@media(max-width:790px){.wrap{width:min(94%,630px)}.layout{grid-template-columns:1fr}.top{flex-wrap:wrap;padding-top:14px}.plan{margin-left:auto}.brand{font-size:19px}.brand svg{width:30px}nav{width:100%;justify-content:space-between;height:45px;margin-top:5px;gap:0}nav button{width:33%;font-size:14px}.focus{scroll-margin-top:8px}.intro{padding:17px 0;flex-wrap:wrap}.meta{font-size:12px}.actions button{padding:9px 11px;font-size:13px}#summary{gap:8px 14px;padding:10px 13px;font-size:13px}#summary strong{font-size:14px}#summary button{margin-left:0}.panel{border-radius:14px;padding:16px}.column{gap:12px}.hr{grid-template-columns:1fr 1.6fr 1fr;gap:8px 7px;font-size:13px}.hr.head{display:none}.hr span:before{content:attr(data-key);display:block;font-size:11px;color:var(--sub)}footer{flex-wrap:wrap}.filters{flex-wrap:wrap}.filters select{max-width:49%}.mapgrid{gap:5px}.tile{padding:10px 8px}.tile strong{font-size:21px}.tile .mini{font-size:11px}.zone{grid-template-columns:29px minmax(0,1fr) 75px 62px 12px}.zone .letter{width:26px;height:26px}.tagline{font-size:12px}.quiet{font-size:12px}}
+@media(max-width:470px){body{font-size:14px}.intro{gap:8px}.intro .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}h1{font-size:23px}h2{font-size:17px}.tile{padding:8px 5px}.tile .num{font-size:12px}.tile strong{font-size:18px}.tile strong small{font-size:11px}.tile .mini{font-size:11px;letter-spacing:-.065em}.dot{right:7px;width:7px;height:7px}.panel{padding:14px 12px}.zone{padding:9px 6px;grid-template-columns:26px minmax(0,1fr) 65px 52px 13px}.zone strong{font-size:13px}.zone small{font-size:11px}.zone .icon{width:14px}.metric strong{font-size:29px}.metric:first-child{min-width:0}#legend{gap:10px}.tagline{margin-bottom:1px}.focus h2{font-size:21px}.title{gap:6px}.plan{font-size:12px}.focus{gap:13px}.filters{width:100%;gap:4px}#history .title{gap:11px}#summary button{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand"><svg viewBox="0 0 38 28" aria-hidden="true"><rect x="0" y="7" width="7" height="14" rx="2"/><rect x="10" y="1" width="8" height="12" rx="2"/><rect x="20" y="1" width="8" height="12" rx="2"/><rect x="10" y="15" width="8" height="12" rx="2"/><rect x="20" y="15" width="8" height="12" rx="2"/><rect x="31" y="7" width="7" height="14" rx="2"/></svg>MEDE</div>
+<span class="plan">1안 · 매대 거치형</span>
+<nav aria-label="시험 화면"><button data-page="map" aria-current="page">매대 현황</button><button data-page="history">보고 이력</button><button data-page="layers">AI 처리 단계</button></nav>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><div class="meta"><span id="mode"></span><span id="clock"></span></div>
+<h1 id="heading">매대 현황</h1></div><div class="actions"><button id="auto">자동 1분 <b>끔</b></button><button id="next" class="primary"><span data-icon="forward"></span>다음 1분</button></div></div>
+<div id="summary"></div>
+<div class="page" id="map"><div class="layout">
+<div class="column">
+<section class="panel overview">
+<div class="title"><h2>전체 매대</h2><span class="quiet" id="mapCaption"></span></div>
+<div class="mapgrid" id="shelves"></div>
+<div id="legend"><span><i></i>선택</span><span><i></i>수량 감소</span><span><i></i>확인 필요</span><span class="quiet" id="unitNote"></span></div>
+</section>
+<section class="panel zones">
+<div class="title"><h2 id="shelfName"></h2><span class="quiet" id="camera"></span></div>
+<div id="zones"></div>
+</section>
+</div>
+<section class="panel focus" id="detail" tabindex="-1"></section></div></div>
+<div class="page" id="history" hidden>
+<section class="panel"><div class="title"><h2>보고별 측정값</h2><div class="filters">
+<select aria-label="칸 선택" id="zoneFilter"></select>
+<select aria-label="보고 범위" id="filter"><option value="all">전체 기록</option><option value="changed">증감·보류</option><option value="correction">수량 수정</option></select></div></div>
+<p class="quiet">카메라의 원래 보고와 앱에서 수정한 수량을 구분합니다. 최근 60회 보고와 현재 시험의 수정 이력을 보관합니다.</p>
+<div id="historyList"></div></section></div>
+<div class="page" id="layers" hidden>
+<div class="layout layers">
+<section class="panel"><div class="title"><h2>전체 영상에서 앱까지</h2><span id="layerId"></span></div><div id="trace"></div></section>
+<section class="panel data"><h2>모델 연결 시험</h2>
+<p>이 시험판은 상품 검출·글자 인식·바닥 분할 결과를 입력받습니다. 기본 예시는 모의 데이터입니다. 카메라와 실물 인식 모델은 연결 전입니다.</p>
+<div class="links"><button id="exportSample">예제 입력 JSON 받기</button><button id="upload">분석 결과 JSON 불러오기</button><input id="files" type="file" accept=".json,application/json" hidden></div>
+<p class="quiet">같은 설치안의 자료를 사용하세요. 처음 불러온 자료는 별도의 시험으로 열립니다. 이후에는 시간순으로 추가됩니다. 사람을 포함하는 원본 사진은 받지 않습니다.</p>
+<h3>보고 관리</h3><div class="links"><button id="exportLog">보고·수정 이력 저장</button><button id="reset">현재 시험 초기화</button></div>
+<p class="quiet">브라우저 안에서만 동작합니다. 보고·수정 이력은 기기에 저장을 시도합니다. 중요한 결과는 파일로 저장하세요.</p>
+</section></div></div>
+<footer><span id="storage"></span><button id="goLayers">시험 데이터 관리 <span data-icon="right"></span></button></footer>
+</main>
+<dialog id="edit" aria-labelledby="editTitle"><form id="form"><div class="title"><h2 id="editTitle">수량 확인</h2><button type="button" aria-label="닫기" id="close" data-icon="close"></button></div>
+<p id="question"></p><label for="value">직접 확인한 전체 수량</label><div class="number"><button type="button" id="minus" aria-label="한 개 빼기">−</button><input id="value" type="number" inputmode="numeric" min="0" max="9999" step="1" required><button type="button" id="plus" aria-label="한 개 더하기">+</button></div>
+<p class="quiet" id="explain"></p><button type="submit" class="primary wide">확인값 반영</button></form></dialog>
+<dialog id="resetDialog" aria-labelledby="resetHeading"><h2 id="resetHeading">시험 초기화</h2><p>현재 시험의 보고와 수정 이력을 지우고 모의 예제를 처음부터 시작합니다. 별도로 불러온 자료와 모의 예제는 서로 영향을 주지 않습니다.</p><div class="actions"><button id="cancelReset">취소</button><button id="doReset" class="primary">초기화</button></div></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>/* MEDE · shared by the offline review app and the server-side replay tool.
+ * The input is a single sampling cycle of rectified, zone-level vision outputs.
+ * Raw images, OCR crops and identity data do not belong to the report. */
+'use strict';
+const MedeAI = (() => {
+  const thresholds = Object.freeze({ detection: .77, name: .85, overlap: .87, stack: .76, flat: .24, estimate: .85, area: 50 });
+  const TYPES = {bag:'이름표 비닐봉지',item:'개별 단품',stack:'적층 상품',empty:'빈 칸',uncertain:'판별 보류'};
+  const num = n => Number.isFinite(n);
+  const prob = n => num(n) && n >= 0 && n <= 1;
+  const qty = n => Number.isInteger(n) && n >= 0 && n <= 9999;
+  const nameOK = s => typeof s === 'string' && s.trim().length > 0 && s.length <= 48 && !/[\x00-\x1f]/.test(s);
+  function check(ok,msg) { if(!ok) throw Error(msg); }
+  const pad = n => String(n).padStart(2,'0');
+  function layout(plan) {
+    check(plan===1 || plan===2,'설치안을 확인하세요.');
+    const cells=[];
+    for(let t=1;t<=6;t++) for(const side of 'ABC') cells.push({
+      zone:pad(t)+'-'+side,table:pad(t),camera:'CAM-'+pad(plan===1?t:t<5?1:t-3)
+    });
+    return cells;
+  }
+  function start(plan) {
+    layout(plan);
+    return {plan, time:0, latest:{}, history:[], edits:[], changes:[], received:0};
+  }
+  // 1. Reconstruct the full layout by camera and slot. Absent images and
+  // unapproved privacy checks must never create a zero measurement.
+  function locate(frame,plan) {
+    check(frame && frame.version===1 && frame.plan===plan,'자료의 버전과 설치안을 확인하세요.');
+    check(Number.isSafeInteger(frame.capturedAt) && frame.capturedAt>0 && frame.capturedAt<=8640000000000000,'촬영 시각이 올바르지 않습니다.');
+    const slots=layout(plan), byId=new Map(slots.map(s=>[s.zone,s])), cams=new Set(), observations=new Map();
+    check(Array.isArray(frame.cameras)&&frame.cameras.length<=6,'카메라 목록이 필요합니다.');
+    for(const c of frame.cameras) {
+      check(c && slots.some(s=>s.camera===c.id) && !cams.has(c.id),'카메라 번호 중복 또는 설치안 불일치');
+      cams.add(c.id);
+      if(c.privacy!=='clear') {
+        for(const t of slots.filter(s=>s.camera===c.id)) observations.set(t.zone,{blocked:'개인정보 검사 미통과'});
+        continue;
+      }
+      check(Array.isArray(c.zones) && c.zones.length<=12,'칸별 입력을 확인하세요.');
+      for(const z of c.zones) {
+        check(z && byId.get(z.zone)?.camera===c.id && !observations.has(z.zone),'칸 중복 또는 카메라 배치 불일치');
+        observations.set(z.zone,{z});
+      }
+    }
+    return slots.map(s=>({...s,...(observations.get(s.zone)||{blocked:'사진 미수신'})}));
+  }
+  function iou(a,b) {
+    const area=r=>(r[2]-r[0])*(r[3]-r[1]);
+    const w=Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]));
+    const h=Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+    return w*h/(area(a)+area(b)-w*h);
+  }
+  function objects(z) {
+    check(Array.isArray(z.objects) && z.objects.length<=250,'개체 검출 결과를 확인하세요.');
+    const kept=[];
+    for(const o of [...z.objects].sort((a,b)=>b.score-a.score)) {
+      const b=o.box;
+      check(['bag','item'].includes(o.kind) && prob(o.score) && Array.isArray(b) && b.length===4 && b.every(prob) && b[2]>b[0] && b[3]>b[1],'개체 유형·점수·위치를 확인하세요.');
+      if(kept.some(x=>x.kind===o.kind && iou(x.box,b)>=thresholds.overlap)) continue;
+      if(o.score<thresholds.detection) return {blocked:'개체 경계 확인 필요'};
+      kept.push(o);
+    }
+    return {kept};
+  }
+  // 2. Packaging and occlusion are independent. A stacked bag is still one
+  // selling unit. OCR is used only for the product name, never for the count.
+  function classify(z) {
+    if(z.view!=='clear') return {blocked:'가림 또는 화질 문제'};
+    check(nameOK(z.sku) && (!z.name || nameOK(z.name)) && prob(z.stackScore),'상품 코드나 적층 판정값을 확인하세요.');
+    const {blocked,kept}=objects(z);
+    if(blocked) return {blocked};
+    const kinds=new Set(kept.map(o=>o.kind));
+    if(kinds.size>1) return {blocked:'혼합 진열 · 칸 분리 필요'};
+    const bag=kinds.has('bag');
+    const labels=new Set(kept.filter(o=>bag && nameOK(o.label?.text) && prob(o.label?.score) && o.label.score>=thresholds.name).map(o=>o.label.text.trim()));
+    if(labels.size>1 || (labels.size===1 && z.name && !labels.has(z.name.trim()))) return {blocked:'제품명 불일치'};
+    const read=[...labels][0] || '';
+    const name=read || z.name?.trim() || z.sku;
+    if(bag && !read && !z.name) return {blocked:'봉지 제품명 확인 필요'};
+    if(kept.length && z.stackScore>thresholds.flat && z.stackScore<thresholds.stack) return {blocked:'적층 여부 불확실'};
+    const stacked=kept.length>0 && z.stackScore>=thresholds.stack;
+    const type=!kept.length?'empty':stacked?'stack':bag?'bag':'item';
+    return {name,sku:z.sku,read,bag,stacked,type,visible:kept.length,unit:bag?'봉':'개'};
+  }
+  // 3. The denominator is the full usable, rectified floor of the zone.
+  // Unknown or occluded pixels are not empty pixels.
+  function measure(z,info) {
+    const {usable,empty,unknown}=z.floor||{};
+    check([usable,empty,unknown].every(n=>Number.isSafeInteger(n)&&n>=0)&&usable>0&&empty+unknown<=usable,'바닥 분할 면적이 잘못됐습니다.');
+    if(unknown) return {blocked:'바닥 일부가 가려짐'};
+    if((info.visible===0 && empty!==usable) || (info.visible>0 && empty===usable)) return {blocked:'개체와 바닥 판정 불일치'};
+    const vacant=Math.round(100*empty/usable);
+    let raw=info.visible, source='vision';
+    if(info.stacked) {
+      const e=z.totalEstimate;
+      if(e && prob(e.score) && e.score>=thresholds.estimate && qty(e.value) && e.value>=info.visible) {
+        raw=e.value;
+        source='estimate';
+      } else {
+        raw=null; source='lower';
+      }
+    }
+    return {...info,raw,source,vacant,usable,empty};
+  }
+  function inspect(slot) {
+    const {z,blocked}=slot;
+    if(blocked) return {blocked};
+    const info=classify(z);
+    if(info.blocked) return info;
+    return measure(z,info);
+  }
+  function unchanged(a,b) {
+    return a && b && a.sku===b.sku && a.type===b.type && a.bag===b.bag &&
+      a.visible===b.visible && a.raw===b.raw && a.vacant===b.vacant;
+  }
+  // 4. A report is one immutable observation per zone per capture time.
+  function report(slot,result,old,at) {
+    const id=slot.zone, base={id,camera:slot.camera,at,ref:id+'@'+at,delta:null,areaDelta:null,alert:''};
+    if(result.blocked) {
+      const last=old?.held?old.lastValid:old;
+      return {...(last||{name:'미확인',type:'uncertain',count:null,unit:'개',visible:null,vacant:null,measuredAt:null}),
+        ...base,held:result.blocked,raw:null,source:'hold',actual:null,lastValid:last};
+    }
+    const anchor=old?.held?old.lastValid:old;
+    const prev=anchor && anchor.sku===result.sku?anchor:null;
+    const r={...base,...result,count:result.raw,actual:null,held:'',measuredAt:at};
+    if(!prev) return r;
+    // A correction is anchored to the observation, never added as a sale.
+    if(prev.actual!=null && unchanged(prev,r)) {
+      r.count=prev.count; r.actual=prev.actual; r.source='retained';
+    }
+    if(old.held) return r;
+    r.areaDelta=r.vacant-prev.vacant;
+    if(r.type==='empty')r.unit=prev.unit;
+    // Compare like-for-like model observations. An edit is never product movement.
+    if(r.raw!=null && prev.raw!=null && prev.unit===r.unit && (prev.actual==null || r.source==='retained' || !r.stacked)) {
+      r.delta=r.raw-prev.raw;
+    }
+    if(r.delta<0) r.alert='수량 감소';
+    if(r.vacant>=thresholds.area && prev.vacant<thresholds.area) r.alert+=(r.alert?' · ':'')+'빈자리 증가';
+    return r;
+  }
+  function ingest(state,frame) {
+    const slots=locate(frame,state.plan), at=frame.capturedAt;
+    check(at>state.time,'같거나 이전 시각의 보고는 다시 반영하지 않습니다.');
+    const rows=slots.map(s=>report(s,inspect(s),state.latest[s.zone],at));
+    const latest=Object.fromEntries(rows.map(r=>[r.id,r]));
+    return {...state,latest,time:at,received:state.received+1,history:[{at,rows},...state.history].slice(0,60),
+      changes:rows.filter(r=>r.alert || r.held || r.delta || r.areaDelta)};
+  }
+  // 5. Keep human edits separate from the model observation and its deltas.
+  function correct(state,ref,value,editedAt=Date.now()) {
+    check(qty(value),'0에서 9999 사이의 정수를 입력하세요.');
+    const row=Object.values(state.latest).find(r=>r.ref===ref);
+    check(row && !row.held,'새 보고가 있거나 판정 보류 중입니다. 현재 칸을 확인하세요.');
+    const edit={ref,id:row.id,at:row.at,editedAt,sku:row.sku,name:row.name,raw:row.raw,visible:row.visible,
+      unit:row.unit,bag:row.bag,before:row.count,value,vacant:row.vacant,type:row.type};
+    const updated={...row,actual:value,count:value,source:'manual',delta:null,alert:''};
+    return {...state,latest:{...state.latest,[row.id]:updated},edits:[edit,...state.edits],
+      changes:state.changes.filter(r=>r.id!==row.id)};
+  }
+  function summarize(rows) {
+    const usable=rows.filter(r=>!r.held && r.usable);
+    const pixels=usable.reduce((s,r)=>s+r.usable,0);
+    const count=usable.reduce((s,r)=>s+(r.count??r.visible),0);
+    return {count:usable.length?count:null, lower:usable.some(r=>r.count==null),
+      estimate:usable.some(r=>r.source==='estimate'),partial:usable.length!==rows.length,
+      vacant:pixels?Math.round(100*usable.reduce((s,r)=>s+r.empty,0)/pixels):null};
+  }
+  return Object.freeze({thresholds,TYPES,start,layout,locate,classify,measure,inspect,ingest,correct,summarize});
+})();
+if(typeof module!=='undefined' && module.exports) module.exports=MedeAI;
+</script>
+<script>/* Image-side adapter. All predictors run locally and are injected by the caller.
+ * The storage/report interface receives numbers and product names only. */
+'use strict';
+const MedeVision=(()=>{
+  const validate=(v,msg)=>{if(!v)throw Error(msg)};
+  function maskArea(mask) {
+    validate(mask instanceof Uint8Array && mask.length>0,'분할 마스크가 필요합니다.');
+    let empty=0,unknown=0,usable=0;
+    for(const p of mask){
+      if(p===3)continue; // outside the registered tray
+      usable++;
+      if(p===0)empty++;
+      else if(p!==1)unknown++;
+    }
+    validate(usable>0,'유효한 바닥 영역이 없습니다.');
+    return {usable,empty,unknown};
+  }
+  // Project the unit square onto a clockwise TL,TR,BR,BL quadrilateral.
+  // For comparing areas across trays, use the same physical units per output pixel.
+  function rectify(rgb,roi){
+    const {data,width,height}=rgb,{w,h,quad}=roi;
+    validate([width,height,w,h].every(n=>Number.isInteger(n)&&n>0)&&w*h<=4194304&&data instanceof Uint8Array&&data.length===3*width*height,'RGB 입력 크기를 확인하세요.');
+    validate(Array.isArray(quad)&&quad.length===4&&quad.every(p=>p.length===2&&p.every(t=>Number.isFinite(t)&&t>=0&&t<=1)),'칸의 꼭짓점 좌표를 확인하세요.');
+    for(let i=0;i<4;i++){
+      const [x,y]=quad[i],a=quad[(i+1)%4],b=quad[(i+2)%4];
+      validate((a[0]-x)*(b[1]-y)-(a[1]-y)*(b[0]-x)>1e-8,'칸의 꼭짓점 순서를 확인하세요.');
+    }
+    const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=quad;
+    const u=x1-x2,v=x3-x2,p=y1-y2,q=y3-y2;
+    const m=x0-x1+x2-x3,n=y0-y1+y2-y3,D=u*q-v*p;
+    const k=(m*q-v*n)/D,l=(u*n-m*p)/D;
+    const ax=x1-x0+k*x1,bx=x3-x0+l*x3,ay=y1-y0+k*y1,by=y3-y0+l*y3;
+    const pixels=new Uint8Array(3*w*h);
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const s=(x+.5)/w,t=(y+.5)/h,d=k*s+l*t+1;
+      const xx=Math.min(width-1,Math.max(0,Math.floor(width*(ax*s+bx*t+x0)/d)));
+      const yy=Math.min(height-1,Math.max(0,Math.floor(height*(ay*s+by*t+y0)/d)));
+      const j=(yy*width+xx)*3,i=(y*w+x)*3;
+      pixels[i]=data[j];pixels[i+1]=data[j+1];pixels[i+2]=data[j+2];
+    }
+    return {width:w,height:h,data:pixels};
+  }
+  async function capture(ai,{plan,capturedAt,frames,regions},models){
+    const layout=ai.layout(plan);
+    const cameras=[];
+    for(const camera of new Set(layout.map(s=>s.camera))){
+      const image=frames[camera];
+      if(!image) continue;
+      const cam={id:camera,privacy:'blocked',zones:[]};
+      cameras.push(cam);
+      // No explicit clearance => no OCR, no detection, no data extraction.
+      let allowed=false;
+      try{allowed=(await models.privacy(image,camera))===true}catch{}
+      if(!allowed)continue;
+      cam.privacy='clear';
+      for(const {zone} of layout.filter(s=>s.camera===camera)){
+        const roi=regions[zone];
+        if(!roi)continue;
+        const z={zone,view:'blocked'};
+        cam.zones.push(z);
+        const crop=rectify(image,roi);
+        try {
+          if(await models.quality(crop,zone)!==true)continue;
+          const output=await models.detect(crop,zone);
+          const objects=[];
+          for(const o of output.objects){
+            const record={box:[...o.box],score:o.score,kind:o.kind};
+            if(o.kind==='bag' && models.ocr){
+              const name=await models.ocr(crop,o.box,zone);
+              if(name)record.label={text:name.text,score:name.score};
+            }
+            objects.push(record);
+          }
+          const mask=await models.segment(crop,zone);
+          validate(mask.length===roi.w*roi.h,'바닥 마스크의 크기가 입력과 다릅니다.');
+          const floor=maskArea(mask);
+          const next={zone,view:'clear',name:roi.name,sku:roi.sku,objects,stackScore:output.stackScore,floor};
+          if(output.stackScore>=ai.thresholds.stack && models.estimate && !floor.unknown){
+            const e=await models.estimate(crop,{zone,objects,floor});
+            if(e)next.totalEstimate={value:e.value,score:e.score};
+          }
+          ai.inspect({z:next}); // isolate malformed model output to one slot
+          Object.assign(z,next);
+        }catch{z.view='blocked'}
+        finally{crop.data.fill(0)}
+      }
+    }
+    return {plan,version:1,capturedAt,cameras};
+  }
+  return Object.freeze({capture,rectify,maskArea});
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MedeVision;
+</script>
+<script>/* Controlled, synthetic model outputs. No image, face or live inventory data. */
+'use strict';
+const MedeFixture=(()=>{
+  const vision=typeof module!=='undefined'&&module.exports?require('./vision.js'):MedeVision;
+  const names=[
+    ['샐러드 믹스','파프리카','사과'],
+    ['냉동 만두','레몬','감귤'],
+    ['김자반','피망','감자'],
+    ['통밀빵','배','오렌지'],
+    ['원두커피','키위','양파'],
+    ['쌀과자','토마토','간식 팩']
+  ];
+  const base=[8,10,9,7,6,8,9,11,10,6,11,8,11,6,9,10,8,8];
+  const rows = t=> [[0,0,0],[-2,0,0],[-2,1,-1],[-2,1,-1],[0,1,-1],[0,1,1],[0,0,1],[0,0,0]][t%8];
+  // Synthetic floor segmentation is independent of the stacked total.
+  // The mask and the schematic use the same normalized unit positions.
+  function surface(objects){
+    const w=208,h=96,mask=new Uint8Array(w*h);
+    for(const o of objects){
+      const [x,y,r,b]=o.box,bag=o.kind==='bag';
+      const cx=(x+r)*w/2,cy=(y+b)*h/2,rx=(r-x)*w/2,ry=(b-y)*h/2;
+      for(let j=Math.floor(y*h);j<Math.ceil(b*h);j++)
+        for(let i=Math.floor(x*w);i<Math.ceil(r*w);i++){
+          const u=(i+.5-cx)/rx,v=(j+.5-cy)/ry;
+          if(bag?Math.abs(u)<.91&&Math.abs(v)<1:u*u+v*v<1)mask[j*w+i]=1;
+        }
+    }
+    return vision.maskArea(mask);
+  }
+  function zone(s,t,index) {
+    const table=Math.floor(index/3), col=index%3;
+    const bag=col===0||index===17, pile=col===2;
+    const name=names[table][col], diff=rows(t+table)[col];
+    const size=base[index]+diff;
+    const objects=[];
+    for(let i=0;i<size;i++) {
+      const x=i%4, y=Math.floor(i/4);
+      const cx=.128+x*.248+(pile && y%2 ? .006 : 0), cy=.175+y*.324;
+      const dx=bag ? .114 : .12, dy=bag ? .144 : .158;
+      const box=[cx-dx,cy-dy,cx+dx,cy+dy].map(v=>Number(v.toFixed(4)));
+      objects.push({kind:bag?'bag':'item',box,score:.96,
+        ...(bag?{label:{text:name,score:.96}}:{})});
+    }
+    const z={zone:s.zone,sku:'SKU-'+s.zone,name,view:'clear',stackScore:pile ? .95 : .04,objects,floor:surface(objects)};
+    if(pile && index!==5) z.totalEstimate={value:size+7+table,score:.89};
+    if(index===11 && t%8===3) z.view='blocked';
+    if(index===14 && t%8===6) delete z.totalEstimate;
+    if(index===12 && t%8===4) z.objects[0].label.text='다른 상품';
+    return z;
+  }
+  function make(ai,plan,t=0) {
+    const c=new Map();
+    ai.layout(plan).forEach((s,i)=>{
+      if(!c.has(s.camera)) c.set(s.camera,{id:s.camera,privacy:'clear',zones:[]});
+      c.get(s.camera).zones.push(zone(s,t,i));
+    });
+    return {version:1,plan,capturedAt:Date.UTC(2026,11,26,1,0)+60000*t,cameras:[...c.values()]};
+  }
+  return {make,zone};
+})();
+if(typeof module!=='undefined' && module.exports) module.exports=MedeFixture;
+</script>
+<script>'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const ai=MedeAI, plan=Number(document.documentElement.dataset.plan), area=plan===2;
+const titles={map:'매대 현황',history:'보고 이력',layers:'AI 처리 단계'};
+const source={estimate:'모델 추정',manual:'앱 확인',retained:'확인값 유지',vision:'개체 계수',lower:'최소 수량',hold:'판정 보류'};
+const paths={forward:'M4 5l7 7-7 7m9-14 7 7-7 7',right:'m9 5 7 7-7 7',close:'M6 6l12 12M18 6 6 18',edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',bell:'M4 16h16l-2-3V9a6 6 0 0 0-12 0v4zM10 20h4',check:'M4 12l5 5L20 6'};
+const icon=n=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const clock=t=>t?new Date(t+9*3600e3).toISOString().slice(11,16):'—';
+const date=t=>new Date(t+9*3600e3).toISOString().slice(5,10).replace('-','.');
+const current=()=>state.latest[sel];
+const qty=(r,original=false)=>{
+  const n=original?r.raw:r.count;
+  if(r.held && original) return '보류';
+  if(n==null) return r.visible==null?'—':r.visible+r.unit+' 이상';
+  return (r.stacked&&(original||r.source==='estimate')?'약 ':'')+n+r.unit;
+};
+const pct=n=>n==null?'—':n+'%';
+const tag=r=>r.held?'판정 보류':r.source==='lower'?'실수량 확인':source[r.source];
+const formatType=r=>r.type==='stack'&&r.bag?'비닐봉지 · 적층':ai.TYPES[r.type];
+const diff=(n,suffix,space=false)=>{
+  if(n==null)return ['','비교 대기'];
+  if(!n)return ['','변동 없음'];
+  return [(space?n>0:n<0)?'down':'up',(n>0?'+':'−')+Math.abs(n)+suffix];
+};
+let page='map',sel='01-C',state,simulation=true,step=0,mask=false,timer=null,ticket,toastId;
+const key=()=>`mede/ai/2/${plan}/${simulation?'demo':'input'}`;
+const example=t=>MedeFixture.make(ai,plan,t);
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,3500)}
+function save(){
+  try{
+    localStorage.setItem(key(),JSON.stringify({state,step}));
+    localStorage.setItem('mede/ai/mode/'+plan,simulation?'demo':'input');
+    $('storage').textContent='이 브라우저에 보고 저장 · 사진 전송 없음';
+  }catch{$('storage').textContent='현재 창에서만 유지 · 이력을 파일로 저장하세요.'}
+}
+function initial(){
+  step=0;
+  state=ai.ingest(ai.start(plan),example(0));
+}
+function restore(){
+  try{
+    simulation=localStorage.getItem('mede/ai/mode/'+plan)!=='input';
+    const k=JSON.parse(localStorage.getItem(key()));
+    if(k?.state?.plan===plan && k.state.latest[sel] && k.state.history?.length && Number.isInteger(k.step)){
+      state=k.state;step=k.step;return;
+    }
+  }catch{}
+  simulation=true;initial();
+}
+function navigate(p) {
+  page=p;
+  for(const el of document.querySelectorAll('.page'))el.hidden=el.id!==page;
+  for(const el of document.querySelectorAll('[data-page]')){
+    if(el.dataset.page===p)el.setAttribute('aria-current','page');
+    else el.removeAttribute('aria-current');
+  }
+  $('heading').textContent=titles[p];render();
+  window.scrollTo(0,0);
+}
+function render() {
+  $('mode').textContent=simulation?'모의 입력 · '+(area?'천장 3대':'거치 6대'):'불러온 분석 자료';
+  $('clock').textContent=date(state.time)+'  '+clock(state.time)+' 보고 · '+state.received+'회';
+  $('next').innerHTML=simulation?icon('forward')+'다음 1분':'분석 자료 추가';
+  $('auto').hidden=!simulation;
+  $('summary').hidden=page!=='map';
+  if(page==='map'){overview();detail()}
+  if(page==='history')history();
+  if(page==='layers')layers();
+}
+function overview(){
+  const rows=Object.values(state.latest);
+  const pending=rows.filter(r=>r.held||r.count==null);
+  const decreases=rows.filter(r=>!r.held&&r.delta<0);
+  $('summary').innerHTML=`<span>전체 <strong>6</strong>매대 · <strong>18</strong>칸</span>
+    <span class="down">수량 감소 <strong>${decreases.length}</strong></span>
+    <span class="pending">확인 필요 <strong>${pending.length}</strong></span>
+    <span>빈자리 50% 이상 <strong>${rows.filter(r=>!r.held&&r.vacant>=50).length}</strong></span>
+    <button id="quick">${pending.length?'확인할 칸 보기':'보고 이력 보기'}${icon('right')}</button>`;
+  $('quick').onclick=()=>{
+    if(!pending.length){showHistory('all');return}
+    const i=pending.findIndex(r=>r.id===sel);
+    pick(pending[(i+1)%pending.length].id,true);
+  };
+  $('mapCaption').textContent=area?'빈자리 우선 · 면적 가중 평균':'수량 우선 · 판매 단위 합계';
+  $('unitNote').textContent='≈ 추정  ·  ≥ 최소  ·  1봉 = 1개';
+  const side=sel.slice(0,2);
+  $('shelves').innerHTML=Array.from({length:6},(_,i)=>{
+    const id='0'+(i+1),rr=rows.filter(r=>r.id.startsWith(id)),s=ai.summarize(rr);
+    const type=s.partial||s.lower?'amber':rr.some(r=>r.delta<0)?'red':'';
+    const count=s.count==null?'—':(s.lower||s.partial?'≥':s.estimate?'≈':'')+s.count;
+    const value=area?(s.vacant??'—'):count;
+    const mini=area?(s.count==null?'보류':count+'개'):(s.vacant==null?'보류':'빈 '+s.vacant+'%');
+    const hint=type==='amber'?'확인 필요':type==='red'?'수량 감소':'';
+    return `<button class="tile" data-table="${id}" style="grid-area:${['a','b','c','d','w','e'][i]}" aria-pressed="${id===side}" title="${hint}">
+    <span class="num">${id}</span>${type?'<i class="dot '+type+'" aria-label="'+hint+'"></i>':''}
+    <strong>${value}<small>${value==='—'?'':area?'%':'개'}</small></strong><span class="mini">${s.partial?'일부 보류':mini}</span></button>`;
+  }).join('');
+  $('shelfName').textContent=side+'번 매대';
+  $('camera').textContent=current().camera+' · 3개 칸';
+  $('zones').innerHTML=rows.filter(r=>r.id.startsWith(side)).map(r=>{
+    function fig(isArea){
+      const [c,text]=diff(isArea?r.areaDelta:r.delta,isArea?'%p':r.unit,isArea);
+      return `<span class="fig"><strong>${isArea?pct(r.vacant):qty(r)}</strong><small class="${c}">${r.held?'보류':!isArea&&['manual','retained'].includes(r.source)?'확인값':text}</small></span>`;
+    }
+    return `<button class="zone" data-zone="${r.id}" aria-pressed="${sel===r.id}"><span class="letter">${r.id.slice(-1)}</span>
+    <span><strong>${safe(r.name)}</strong><small>${r.held?'판정 보류':formatType(r)}</small></span>${fig(area)}${fig(!area)}${icon('right')}</button>`;
+  }).join('');
+}
+function pick(id,scroll=false){
+  sel=id;mask=false;render();
+  if(scroll && matchMedia('(max-width:790px)').matches)$('detail').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function graphic(r){
+  if(!simulation||r.held)return `<div class="tray"><div class="blank">${r.held?safe(r.held)+' · 사진 표시 안 함':'분석 수치만 수신 · 원본 사진 없음'}</div></div>`;
+  const slots=ai.layout(plan),index=slots.findIndex(s=>s.zone===sel);
+  const z=MedeFixture.zone(slots[index],step,index);
+  const hue=[['#809e46','#d79227','#c23f32'],['#337a9e','#e8b32f','#da6c24'],['#345744','#579843','#ac7849'],['#b27a44','#bcb354','#f37b23'],['#76534a','#9a7d4b','#b27346'],['#cf9344','#d95032','#306d76']][Number(r.id.slice(0,2))-1]['ABC'.indexOf(r.id[3])];
+  const items=z.objects.map((o,i)=>{
+    const b=o.box,x=416*(b[0]+b[2])/2,y=189*(b[1]+b[3])/2;
+    const bag=`<path d="M-38-25L-32-19Q-40 0-33 19L-37 25H37L33 19Q40 0 32-19L38-25Z" fill="url(#skin)" stroke="#ffffff45"/>
+    <path d="M-34-22H34M-34 22H34" stroke="#ffffff75"/><rect x="-28" y="-8" width="56" height="16" rx="3" fill="#fff9e7"/>
+    <text y="3.3" fill="#1d3935" text-anchor="middle" font-weight="bold" font-size="9.5">${safe(r.name)}</text>`;
+    const fruit=`<ellipse cy="3" rx="31" ry="24" fill="#0a171677"/><ellipse rx="30" ry="24" fill="url(#skin)"/><ellipse cx="-9" cy="-10" rx="10" ry="5" fill="#fff" opacity=".21" transform="rotate(-18)"/><path d="M1-10q-1-7 5-9" fill="none" stroke="#593f2d" stroke-width="3" stroke-linecap="round"/><path d="M2-13Q-11-11-12-21Q-4-22 2-13" fill="#71a659"/>`;
+    return `<g transform="translate(${x} ${y}) scale(${r.bag?'1.18 1.08':'1.66 1.24'}) rotate(${r.bag?(i*3)%7-3:(i*13)%49-24})">${r.bag?bag:fruit}</g>`;
+  }).join('');
+  const overlay=mask?`<rect width="416" height="189" fill="#7aebc1" opacity=".4"/>`:'';
+  return `<div class="tray"><div class="title"><span>배치 예시 · 보이는 상품 ${r.visible}${r.unit}</span><button id="mask" aria-pressed="${mask}">${mask?'강조 해제':'빈자리 강조'}</button></div>
+    <svg class="visual" role="img" aria-label="모의 상품 위치도" viewBox="0 0 416 189">
+    <defs><radialGradient id="skin" cx=".35" cy=".26" r=".78"><stop stop-color="${hue}"/><stop offset=".6" stop-color="${hue}"/><stop offset="1" stop-color="#081616" stop-opacity=".25"/></radialGradient>
+    <pattern id="mesh" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#223f40"/><rect width="7" height="7" fill="#1c3739" rx="1"/></pattern></defs>
+    <rect width="416" height="189" rx="6" fill="url(#mesh)"/>${overlay}${items}</svg></div>`;
+}
+function detail(){
+  const r=current(), manual=['manual','retained'].includes(r.source);
+  function metric(isArea) {
+    const [c,text]=diff(isArea?r.areaDelta:r.delta,isArea?'%p':r.unit,isArea);
+    let main=isArea?r.vacant:r.count??r.visible;
+    const label=isArea?'빈자리':r.held?'이전 수량':manual?'확인 수량':r.source==='estimate'?'추정 수량':r.source==='lower'?'최소 수량':'현재 수량';
+    return `<div class="metric">${label}<strong>${main??'—'}<small>${main==null?'':isArea?'%':r.unit+(r.source==='lower'?' 이상':'')}</small></strong>
+      <span class="delta ${c}">${r.held?'이전 값 유지':!isArea&&manual?'직접 확인':text}</span></div>`;
+  }
+  let reason=r.held?'새 판정을 보류했습니다. 가림이 없는 다음 보고를 기다립니다.':r.type==='empty'?'개체가 보이지 않고 바닥 전체가 비어 있습니다.':r.stacked?
+    (r.raw==null?'가려진 수량을 추정하기 어렵습니다. 전체 수량을 직접 확인하세요.':'보이는 수량 '+r.visible+r.unit+' + 가려진 수량 추정 '+(r.raw-r.visible)+r.unit) :
+    r.bag?'봉지 한 개를 한 판매 단위로 셉니다. 봉지 안에 든 낱개는 제외합니다.':'보이는 상품의 겹치는 검출 결과를 정리한 뒤 낱개를 셉니다.';
+  if(manual)reason='원래 보고는 '+qty(r,true)+'입니다. 같은 측정 결과가 이어지면 확인값을 유지합니다.';
+  const info=r.held?r.held:r.bag?(r.read?'봉지 글자 인식 · '+r.read:'등록 품목명 사용'):r.stacked?'적층 확인':r.type==='empty'?'빈 칸':'단품 인식';
+  $('detail').innerHTML=`<div class="title"><div><div class="tagline">${r.id} <span>·</span> ${formatType(r)}</div><h2>${safe(r.name)}</h2></div>
+    <span class="badge ${r.held||r.count==null?'ask':''}">${tag(r)}</span></div>
+    ${graphic(r)}<div class="metrics">${metric(area)}${metric(!area)}</div>
+    <div class="explanation"><b>${safe(info)}</b><br>${safe(reason)}<small>${r.held?'마지막 유효 보고 '+clock(r.measuredAt):'빈자리와 수량은 따로 측정합니다.'}</small></div>
+    <button class="primary wide" id="correct" ${r.held?'disabled':''}>${icon('edit')}수량 확인·수정</button>
+    <div class="tiny"><span>${clock(r.at)} 보고 · ${r.camera}</span><button class="textbutton" id="more">이 칸의 이력 ${icon('right')}</button></div>`;
+  if($('mask'))$('mask').onclick=()=>{mask=!mask;detail()};
+  $('correct').onclick=edit;
+  $('more').onclick=()=>showHistory(sel);
+}
+function showHistory(id){
+  $('zoneFilter').value=id;$('filter').value='all';navigate('history');
+}
+function history(){
+  const zone=$('zoneFilter').value,kind=$('filter').value;
+  const header=['촬영','칸 · 품목','보고 수량','빈자리','상태·수정',''];
+  const line=(cols,cls='')=>`<div class="hr ${cls}">${cols.map((v,i)=>i===5?v:`<span data-key="${header[i]}">${v}</span>`).join('')}</div>`;
+  const go=id=>`<button class="textbutton" data-go="${id}">현재 칸 ${icon('right')}</button>`;
+  const match=r=>zone==='all'||r.id===zone;
+  const time=r=>date(r.at)+'<br><b>'+clock(r.at)+'</b>';
+  const label=r=>`<b>${r.id}</b> ${safe(r.name)}<small>${formatType(r)}</small>`;
+  const ed=r=>line([time(r),label(r),r.raw==null?r.visible+r.unit+' 이상':r.raw+r.unit,pct(r.vacant),
+    `<b class="up">앱 수정 · ${r.value}${r.unit}</b><small>수정 시각 ${date(r.editedAt)} ${clock(r.editedAt)}</small>`,go(r.id)],'edit');
+  const edits=new Map();
+  for(const edit of state.edits.filter(match)){
+    if(!edits.has(edit.ref))edits.set(edit.ref,[]);
+    edits.get(edit.ref).push(edit);
+  }
+  const all=[];
+  if(kind==='correction')all.push(...state.edits.filter(match).map(ed));
+  else for(const batch of state.history){
+    for(const r of batch.rows.filter(match)){
+      const e=edits.get(r.ref)||[];
+      if(kind==='changed'&&!r.delta&&!r.areaDelta&&!r.held&&!e.length)continue;
+      all.push(...e.map(ed));
+      const [c,d]=diff(r.delta,r.unit);
+      let note=r.held?safe(r.held):r.source==='retained'?'확인값 '+qty(r):tag(r);
+      if(r.alert)note+=`<small class="down">${r.alert}</small>`;
+      all.push(line([time(r),label(r),qty(r,true)+(!r.held&&r.delta?`<small class="${c}">${d}</small>`:''),r.held?'보류':pct(r.vacant),note,go(r.id)]));
+    }
+  }
+  $('historyList').innerHTML=all.length?'<div class="hist">'+line(header,'head')+all.join('')+'</div>':'<p class="nores">조건에 맞는 기록이 없습니다.</p>';
+}
+function layers(){
+  const r=current(),total=Object.values(state.latest);
+  $('layerId').innerHTML=`<span class="badge">${r.id} · ${safe(r.name)}</span>`;
+  const n=state.edits.filter(e=>e.id===sel).length;
+  const list=[
+    ['전체 매대 파악','카메라별 사진을 촬영 시각에 맞춰 매대와 칸으로 구분합니다. 개인정보 검사에 실패한 카메라는 건너뜁니다.',
+      (area?'중앙 1대가 4개 매대 담당 · 양옆 각 1대':'매대마다 1대씩 총 6대')+' · '+total.filter(x=>!x.held).length+'칸 판정'],
+    ['상품 형태와 이름 판별','이름표가 있는 비닐봉지는 글자를 읽고 단품은 개체로 분리합니다. 적층 여부는 별도로 확인합니다.',
+      r.held?r.held:formatType(r)+' · '+(r.read?'표기명 '+r.read:'지정 품목 '+r.name)],
+    ['수량과 빈자리 측정','보이는 판매 단위와 가려진 수량 추정을 구분합니다. 빈자리는 원근 보정한 칸에서 빈 바닥이 차지하는 비율입니다.',
+      r.held?'보류':('보임 '+r.visible+r.unit+' · 보고 '+qty(r,true)+' · 빈자리 '+pct(r.vacant))],
+    ['앱에 보고','칸별 수량과 빈자리를 묶어 보고하고 이전 측정과 비교합니다. 수량이 줄거나 빈자리가 50% 미만에서 50% 이상으로 바뀌면 표시합니다.',
+      clock(r.at)+' · '+(r.alert||tag(r))],
+    ['이력 확인과 수량 변경','다음 보고를 받으면 지도가 갱신됩니다. 수량을 수정할 때는 원래 측정값을 보관하며, 수정량은 판매나 입고로 집계하지 않습니다.',
+      '현재 '+qty(r)+' · 이 칸의 직접 확인 '+n+'회']
+  ];
+  $('trace').innerHTML=list.map(([t,b,v],i)=>`<div class="trace"><span class="idx">0${i+1}</span><div><h3>${t}</h3><p>${b}</p><b>${safe(v)}</b></div></div>`).join('')+`<button id="back" class="textbutton">선택한 칸으로 ${icon('right')}</button>`;
+  $('back').onclick=()=>{navigate('map');pick(sel,true)};
+}
+function edit(){
+  const r=current();
+  if(r.held)return;
+  ticket=r.ref;
+  $('editTitle').textContent=r.id+' · '+r.name;
+  $('question').textContent=r.source==='lower'?'보이는 수량은 '+r.visible+r.unit+'입니다. 실제 전체 수량을 입력하세요.':'현재 '+qty(r)+'입니다. 수량이 맞나요?';
+  $('value').value=r.count??'';
+  $('explain').textContent='원래 보고는 이력에 남습니다. 수정한 수량은 빈자리 비율에 영향을 주지 않습니다.';
+  $('edit').showModal();$('value').focus();$('value').select();
+}
+$('minus').onclick=()=>{$('value').value=Math.max(0,Number($('value').value)-1)};
+$('plus').onclick=()=>{$('value').value=Math.min(9999,Number($('value').value)+1)};
+$('close').onclick=()=>$('edit').close();
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  try{
+    state=ai.correct(state,ticket,$('value').valueAsNumber);
+    save();$('edit').close();render();toast(sel+' 수량을 '+qty(current())+'로 확인했습니다.');
+  }catch(err){$('edit').close();toast(err.message)}
+};
+function advance(){
+  if(!simulation){$('files').click();return}
+  if($('edit').open||$('resetDialog').open)return;
+  state=ai.ingest(state,example(++step));save();render();
+  const a=state.changes.filter(r=>r.alert);
+  toast(a.length?clock(state.time)+' · '+a.slice(0,3).map(r=>r.id+' '+r.alert).join(' / '):clock(state.time)+' · 다음 보고를 반영했습니다.');
+}
+function auto(enable){
+  if(timer)clearInterval(timer);
+  timer=enable?setInterval(advance,60000):null;
+  $('auto').setAttribute('aria-pressed',String(enable));$('auto').querySelector('b').textContent=enable?'켬':'끔';
+}
+function download(file,data){
+  const a=document.createElement('a');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.href=url;a.download='MEDE-'+plan+'안-'+file+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function filters(){
+  $('zoneFilter').innerHTML='<option value="all">전체 칸</option>'+Object.values(state.latest).map(r=>`<option value="${r.id}">${r.id} · ${safe(r.name)}</option>`).join('');
+}
+$('files').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>5000000)throw Error('5MB 이하의 JSON 파일을 사용하세요.');
+    const data=JSON.parse(await f.text());
+    const frames=Array.isArray(data)?data:[data];
+    if(!frames.length||frames.length>60)throw Error('한 번에 1~60회분을 불러올 수 있습니다.');
+    const prior=simulation?ai.start(plan):state;
+    const next=frames.reduce((s,x)=>ai.ingest(s,x),prior);
+    if(simulation){
+      try{
+        const prev=JSON.parse(localStorage.getItem('mede/ai/2/'+plan+'/input'));
+        if(prev?.state && !window.confirm('기존에 불러온 시험 기록을 새 자료로 교체합니다. 계속할까요?'))return;
+      }catch{}
+    }
+    auto(false);state=next;simulation=false;step=0;save();filters();navigate('map');toast(frames.length+'회분을 반영했습니다.');
+  }catch(err){toast(err instanceof SyntaxError?'분석 결과 JSON 형식을 확인하세요.':err.message)}
+};
+$('exportSample').onclick=()=>download('입력예제',[example(0),example(1),example(2)]);
+$('exportLog').onclick=()=>download('보고와수정',{version:1,mode:simulation?'simulation':'import',...state});
+$('upload').onclick=()=>$('files').click();
+$('auto').onclick=()=>auto(!timer);
+$('next').onclick=advance;
+$('filter').onchange=history;$('zoneFilter').onchange=history;
+$('goLayers').onclick=()=>navigate('layers');
+document.querySelectorAll('[data-page]').forEach(e=>e.onclick=()=>navigate(e.dataset.page));
+$('zones').onclick=e=>{const b=e.target.closest('[data-zone]');if(b)pick(b.dataset.zone,true)};
+$('shelves').onclick=e=>{const b=e.target.closest('[data-table]');if(b)pick(b.dataset.table+'-A')};
+$('historyList').onclick=e=>{const b=e.target.closest('[data-go]');if(b){navigate('map');pick(b.dataset.go,true)}};
+$('reset').onclick=()=>$('resetDialog').showModal();
+$('cancelReset').onclick=()=>$('resetDialog').close();
+$('doReset').onclick=()=>{
+  $('resetDialog').close();auto(false);
+  try{localStorage.removeItem(key())}catch{}
+  const was=simulation;simulation=true;sel='01-C';mask=false;
+  initial();
+  if(!was)try{
+    const k=JSON.parse(localStorage.getItem(key()));
+    if(k?.state?.plan===plan){state=k.state;step=k.step}
+  }catch{}
+  save();filters();navigate('map');toast('모의 입력으로 돌아왔습니다.');
+};
+restore();filters();save();auto(false);render();
+})();
+</script>
+</body></html>

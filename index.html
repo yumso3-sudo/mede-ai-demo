@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDE AI · 스마트 매장 모니터링(HTML 시연판)</title>
+<style>
+:root{
+  --bg:#f2f6f5;
+  --surface:#ffffff;
+  --ink:#102a26;
+  --muted:#4a6761;
+  --line:#d6e2df;
+  --brand:#0b332d;
+  --accent:#006a52;
+  --accent-soft:#e6f6f0;
+  --mint:#6fe3b5;
+  --warn:#b45309;
+  --warn-bg:#fef3c7;
+  --shadow:0 10px 30px rgba(11,51,45,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.62 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+a{color:inherit;text-decoration:none}
+header{
+  position:sticky;top:0;z-index:20;
+  background:rgba(11,51,45,.96);
+  backdrop-filter:blur(10px);
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.wrap{width:min(1180px,93%);margin:auto}
+.nav{
+  min-height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font:800 20px Arial,sans-serif;letter-spacing:1px;
+}
+.brand small{
+  font:600 12px "Malgun Gothic",sans-serif;letter-spacing:0;
+  padding:3px 9px;border-radius:999px;
+  background:rgba(111,227,181,.16);color:var(--mint);
+  border:1px solid rgba(111,227,181,.32);
+}
+.links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600;color:#cde5de}
+.links a:hover{color:#fff}
+
+.hero{
+  background:
+    radial-gradient(900px 360px at 85% 0%,rgba(0,148,113,.32),transparent 70%),
+    linear-gradient(135deg,#0b332d 0%,#124a40 62%,#0d3b34 100%);
+  color:#fff;
+  padding:48px 0 42px;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.25fr .95fr;gap:28px;align-items:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:.03em;
+  color:var(--mint);background:rgba(255,255,255,.08);
+  padding:5px 12px;border-radius:999px;margin-bottom:14px;
+}
+.hero h1{margin:0 0 12px;font-size:clamp(26px,3.6vw,40px);line-height:1.22;letter-spacing:-.03em}
+.hero p{margin:0 0 22px;color:#d6ece6;font-size:15.5px;max-width:60ch;word-break:keep-all}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 17px;border-radius:10px;font-weight:700;font-size:14px;
+  border:1px solid transparent;transition:.16s ease;cursor:pointer;
+}
+.btn.primary{background:var(--mint);color:#082c26}
+.btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.22)}
+.btn.ghost:hover{background:rgba(255,255,255,.18)}
+
+.hero-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.stat{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;padding:16px 18px;
+}
+.stat strong{display:block;font:800 28px/1.15 Arial,sans-serif;color:var(--mint)}
+.stat span{font-size:13px;color:#d8ede7}
+
+main{padding:36px 0 60px;display:grid;gap:42px}
+section h2{
+  margin:0 0 6px;font-size:23px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px;
+}
+.sec-sub{margin:0 0 18px;color:var(--muted);font-size:14.5px;word-break:keep-all}
+
+.cards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;
+}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;transition:.18s ease;
+}
+.card:hover{transform:translateY(-3px);border-color:#98c7ba}
+.thumb{
+  position:relative;aspect-ratio:16/10;background:#132b28;overflow:hidden;
+}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{
+  position:absolute;left:12px;top:12px;
+  font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;
+  background:rgba(11,51,45,.88);color:var(--mint);border:1px solid rgba(111,227,181,.35);
+}
+.card-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-body h3{margin:0;font-size:17px}
+.card-body p{margin:0;color:var(--muted);font-size:13.5px;word-break:keep-all;flex:1}
+.card-foot{
+  margin-top:8px;padding-top:10px;border-top:1px solid #ebf1ef;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:700;color:var(--accent);
+}
+
+.arch-box{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:22px;box-shadow:var(--shadow);
+}
+.arch-flow{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch;
+}
+.node{
+  background:#f7fbfa;border:1px solid #cfe2dd;border-radius:12px;padding:14px;
+  position:relative;
+}
+.node .step{font:800 11px Arial,sans-serif;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.node h4{margin:4px 0 6px;font-size:15px}
+.node p{margin:0;font-size:12.5px;color:var(--muted);word-break:keep-all}
+.node.guard{background:#fffaf0;border-color:#f3d29b}
+.node.guard .step{color:var(--warn)}
+
+.table-wrap{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:11px 13px;border-bottom:1px solid #e6efed;text-align:left;vertical-align:top}
+th{background:#f3f8f7;color:#173d36;font-weight:700;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+code{
+  font:12px/1.4 Consolas,"SFMono-Regular",monospace;
+  background:#eef5f3;color:#0e473a;padding:2px 6px;border-radius:6px;
+}
+.tag{
+  display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;
+  white-space:nowrap;
+}
+.tag.live{background:#dcfce7;color:#166534}
+.tag.guard{background:#fef3c7;color:#92400e}
+.tag.onnx{background:#e0f2fe;color:#075985}
+.tag.pilot{background:#f1f5f9;color:#475569}
+.tag.agent{background:#ede9fe;color:#5b21b6}
+
+.notice{
+  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+}
+.box{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+}
+.box h3{margin:0 0 8px;font-size:16px}
+.box ul{margin:0;padding-left:18px;color:var(--muted);font-size:13.5px;display:grid;gap:5px}
+
+footer{
+  border-top:1px solid var(--line);background:#eaf2f0;
+  padding:22px 0;color:var(--muted);font-size:13px;
+}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:920px){
+  .hero-grid{grid-template-columns:1fr}
+  .arch-flow{grid-template-columns:1fr}
+  .notice{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="./index.html">
+      <svg width="26" height="24" viewBox="0 0 28 25" fill="none" stroke="#6fe3b5" stroke-width="2.5" stroke-linecap="round"><path d="M2 20V4h24v16M2 12h24M2 20h24M9 7v3m10 5v3"/></svg>
+      MEDE AI
+      <small>HTML 시연 포털</small>
+    </a>
+    <nav class="links" aria-label="섹션 이동">
+      <a href="#demos">대화형 HTML 시연</a>
+      <a href="#architecture">시스템 아키텍처</a>
+      <a href="#ai-models">사용 AI 전체 목록</a>
+      <a href="#repos">저장소 구성</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Canon EOS 70D · RTX 4060 WSL2 · ipTIME 폐쇄 Wi-Fi · 3D 매장 레이아웃</div>
+      <h1>MEDE AI · 스마트 매장 모니터링(HTML 시연판)</h1>
+      <p>
+        실제 매장에 설치된 <strong>Canon EOS 70D</strong> 카메라와 로컬 <strong>NVIDIA RTX 4060 GPU</strong>를 연동해
+        매대 라이브뷰, 1분 주기 자동 캡처, 농산물 품목별 수량 추론, 신체 감지 프라이버시 차단,
+        3D 매장 레이아웃·카메라 화각 시각화를 하나의 웹 인터페이스로 통합한 MEDE AI 스마트 매장 모니터링 시연 페이지입니다.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="./demos/shelf-monitor-preview.html">실시간 매대 UI 시연 열기 →</a>
+        <a class="btn ghost" href="./demos/produce-check.html">실제 YOLO26s 추론 결과 보기</a>
+        <a class="btn ghost" href="./twin/index.html">3D 매장 레이아웃 열기</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <strong>12종</strong>
+        <span>비전·언어 AI 모델 가중치<br>(실운영 10종 + 파일럿 2종)</span>
+      </div>
+      <div class="stat">
+        <strong>1분 주기</strong>
+        <span>Canon EOS 70D 무셔터/정지 자동 캡처 &amp; GPU 수량 추론</span>
+      </div>
+      <div class="stat">
+        <strong>3중 차단</strong>
+        <span>Body Guard 메모리 단계 신체 감지 (사람 프레임 저장 차단)</span>
+      </div>
+      <div class="stat">
+        <strong>17대 FOV</strong>
+        <span>Three.js 3D 매장 배치도 및 천장 카메라(+2.0m) 화각 뷰어</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section id="demos">
+    <h2>1. 브라우저에서 바로 체험하는 HTML 시연</h2>
+    <p class="sec-sub">별도 GPU 서버나 카메라 연결 없이, GitHub Pages 또는 로컬 브라우저에서 클릭만으로 모든 핵심 화면을 확인할 수 있습니다.</p>
+    <div class="cards">
+      <a class="card" href="./demos/shelf-monitor-preview.html">
+        <div class="thumb">
+          <img src="./twin/img/fruit0.jpg" alt="매대 실시간 모니터링 UI 시연">
+          <span class="pill">대표 화면 · 3단계 UI</span>
+        </div>
+        <div class="card-body">
+          <h3>매대 모니터링 UI 시연 (라이브뷰 · 1분 캡처 · 추론 갯수)</h3>
+          <p>실제 휴대폰·태블릿에서 접속하는 <code>192.168.0.2</code> 메인 화면 구성을 그대로 재현했습니다. 샘플 매대 전환, 1분 자동 캡처 타이머, 즉시 캡처·추론 오버레이를 체험할 수 있습니다.</p>
+          <div class="card-foot"><span>인터랙티브 시연 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./demos/produce-check.html">
+        <div class="thumb">
+          <img src="./twin/img/fruit1.jpg" alt="YOLO26s 실제 농산물 추론 결과">
+          <span class="pill">실제 추론 데이터 내장</span>
+        </div>
+        <div class="card-body">
+          <h3>실제 농산물 YOLO26s 추론 결과 검사기</h3>
+          <p>RTX 4060에서 커스텀 학습한 <code>YOLO26s (mede-produce-03)</code> 실제 추론 결과 4건을 내장했습니다. 알배기·콜라비·레몬·자몽·라임·메로골드자몽 품목별 마커를 켜고 끌 수 있습니다.</p>
+          <div class="card-foot"><span>추론 검사기 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./twin/index.html">
+        <div class="thumb">
+          <img src="./twin/plan.png" alt="3D 매장 배치 및 카메라 화각 뷰어">
+          <span class="pill">Three.js 3D / 2D</span>
+        </div>
+        <div class="card-body">
+          <h3>3D 매장 레이아웃 &amp; 천장 카메라 17대 시야각</h3>
+          <p>연결형 6곳·파렛트형 12곳 매대 배치와 천장(+2.0m) 카메라 17대의 화각(FOV)을 3D 회전과 2D 평면도로 전환하며 검색·점검할 수 있습니다.</p>
+          <div class="card-foot"><span>3D 매장 배치 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./twin/models.html">
+        <div class="thumb">
+          <img src="./twin/img/step.png" alt="3D 매대 모형 뷰어">
+          <span class="pill">Three.js 모형</span>
+        </div>
+        <div class="card-body">
+          <h3>3D 매대 모형 &amp; 참고 진열 뷰어</h3>
+          <p>단독형·계단형·파렛트형 등 매장 내 매대 집기를 3D로 회전하며 진열 상품, 치수선, 실제 참고 사진을 함께 확인할 수 있습니다.</p>
+          <div class="card-foot"><span>매대 모형 뷰어 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./demos/mede-one-analysis.html">
+        <div class="thumb">
+          <img src="./twin/img/pack.jpg" alt="Grounding DINO + FastSAM 한 장 분석 결과">
+          <span class="pill">ONNX 정밀 분석</span>
+        </div>
+        <div class="card-body">
+          <h3>Grounding DINO Tiny + FastSAM-s 한 장 분석 리포트</h3>
+          <p>초기 ONNX 파이프라인에서 텍스트 프롬프트 검출(<code>Grounding DINO Tiny</code>)과 윤곽 세그멘테이션(<code>FastSAM-s</code>)으로 생성한 정적 분석 보고서입니다.</p>
+          <div class="card-foot"><span>분석 리포트 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./demos/mede-plan-1-count.html">
+        <div class="thumb">
+          <img src="./twin/img/solo.png" alt="MEDE 1안 수량 및 2안 빈자리 시연">
+          <span class="pill">1안 · 2안 프로토타입</span>
+        </div>
+        <div class="card-body">
+          <h3>MEDE 1안(AI 수량) &amp; 2안(AI 빈자리) 프로토타입</h3>
+          <p>초기 기획 단계에서 수량 카운팅(1안)과 빈자리 면적 추정(2안) UX를 비교 검증하기 위해 제작한 정적 HTML 프로토타입입니다.</p>
+          <div class="card-foot"><span>1안 열기</span><span onclick="event.preventDefault();location.href='./demos/mede-plan-2-vacancy.html'" style="text-decoration:underline">2안 바로가기 →</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2>2. 실운영 시스템 아키텍처</h2>
+    <p class="sec-sub">폐쇄형 사내 Wi-Fi(ipTIME N104T, <code>192.168.0.2</code>)에서 인터넷 없이도 스마트폰·태블릿이 실시간 매대 화면과 AI 추론 결과에 접속할 수 있도록 구성했습니다.</p>
+    <div class="arch-box">
+      <div class="arch-flow">
+        <div class="node">
+          <div class="step">Step 01 · Camera</div>
+          <h4>Canon EOS 70D</h4>
+          <p>Windows C# WPD/Canon PTP + EDSDK 호환 HTTP/MJPEG 서버 (<code>127.0.0.1:8080</code>). 라이브뷰 및 20MP 정지 촬영 제공.</p>
+        </div>
+        <div class="node guard">
+          <div class="step">Step 02 · Privacy</div>
+          <h4>Body Guard 3중 차단</h4>
+          <p><code>mede-body-guard</code> (<code>:18767</code>)에서 전신 YOLO26s + YOLOE + 커스텀 <code>body_part</code> 모델로 메모리 단계 검증. 사람 감지 시 저장 즉시 차단.</p>
+        </div>
+        <div class="node">
+          <div class="step">Step 03 · Bridge</div>
+          <h4>WSL2 Interop 브리지</h4>
+          <p><code>canon-bridge.service</code> (<code>:18766</code>)가 1분 자동 캡처 스케줄, 라이브뷰 중계, 감지 내역 SQLite 기록을 담당.</p>
+        </div>
+        <div class="node">
+          <div class="step">Step 04 · GPU AI</div>
+          <h4>RTX 4060 추론 서버</h4>
+          <p><code>mede-ai.service</code> (<code>:18765</code>)에서 Ultralytics <code>YOLO26s</code> 커스텀 모델 4종 + <code>YOLOE-26s-seg</code> + <code>MobileCLIP2-B</code> CUDA 추론.</p>
+        </div>
+        <div class="node">
+          <div class="step">Step 05 · Client</div>
+          <h4>Nginx &amp; 폐쇄 Wi-Fi</h4>
+          <p><code>nginx</code>가 USB LAN(<code>192.168.0.2:80</code>)과 ipTIME <code>MEDE-AI</code> Wi-Fi로 모바일 웹 UI 및 3D 매장 레이아웃을 제공합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ai-models">
+    <h2>3. 프로젝트에 사용된 전체 AI 모델 &amp; AI 도구 목록</h2>
+    <p class="sec-sub">이 시스템의 추론·학습·프라이버시 보호·개발 전 과정에 사용된 모든 AI 모델 이름, 파일명, 용량, 인식 클래스, 라이선스를 빠짐없이 기록했습니다.</p>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>AI 이름 / 모델명</th>
+              <th>구분</th>
+              <th>가중치 파일 &amp; 크기</th>
+              <th>주요 역할 및 인식 클래스</th>
+              <th>엔진 / 라이선스</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><strong>YOLO26s (Base)</strong></td>
+              <td><span class="tag live">실운영 · 베이스</span></td>
+              <td><code>yolo26s.pt</code><br>19.48 MB</td>
+              <td>COCO 80종 기본 객체 검출기, 커스텀 농산물 모델 파인튜닝 기반, Body Guard 전신(사람) 1차 감지</td>
+              <td>Ultralytics 8.4 / PyTorch 2.16 CUDA 13.2<br>(AGPL-3.0)</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><strong>YOLOE-26s-seg</strong></td>
+              <td><span class="tag live">실운영 · 오픈보캐브</span></td>
+              <td><code>yoloe-26s-seg.pt</code><br>29.63 MB</td>
+              <td>오픈-보캐뷸러리 세그멘테이션·검출. 사전 학습 없는 신규 품목 제로샷 후보 탐색 + Body Guard 손·머리·팔다리 2차 감지</td>
+              <td>Ultralytics YOLOE<br>(AGPL-3.0)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><strong>MobileCLIP2-B</strong></td>
+              <td><span class="tag live">실운영 · 텍스트 인코더</span></td>
+              <td><code>mobileclip2_b.ts</code><br>242.04 MB (Release)</td>
+              <td><code>YOLOE-26s-seg</code>용 Vision-Language 텍스트 프롬프트 임베딩 TorchScript 인코더</td>
+              <td>Apple MobileCLIP2 / TorchScript<br>(Apple Sample Code License)</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><strong>Custom YOLO26s — <code>mede-produce-03</code></strong></td>
+              <td><span class="tag live">실운영 · 주력 커스텀</span></td>
+              <td><code>models/custom/best.pt</code><br>19.40 MB</td>
+              <td>농산물 7종 정밀 검출 (60 epochs, imgsz 896, multi-scale 896/960/1024): <strong>알배기, 콜라비, 레몬, 자몽, 라임, 망포장 과일, 메로골드자몽</strong></td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><strong>Custom YOLO26s — <code>baglabels</code></strong></td>
+              <td><span class="tag live">실운영 · 봉지 라벨</span></td>
+              <td><code>models/baglabels/labels.pt</code><br>19.36 MB</td>
+              <td>봉지 상품 라벨 검출(<strong>가지 봉지 라벨</strong>) + OpenCV 5.1 SIFT 특징점 정합(<code>mede_baglabels.py</code>)</td>
+              <td>Ultralytics YOLO26s Fine-tuned + OpenCV SIFT</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><strong>Custom YOLO26s — <code>mixed01/mixed</code></strong></td>
+              <td><span class="tag live">실운영 · 혼합 매대</span></td>
+              <td><code>models/mixed01/mixed.pt</code><br>19.39 MB</td>
+              <td>혼합 매대 6종 검출: <strong>알배추, 콜라비, 파란 라벨 고추, 빨간 라벨 고추, 주황 라벨 봉지, 상자 콜라비</strong></td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td><strong>Custom YOLO26s — <code>mixed01/side</code></strong></td>
+              <td><span class="tag live">실운영 · 측면 매대</span></td>
+              <td><code>models/mixed01/side.pt</code><br>19.37 MB</td>
+              <td>측면 매대 3종 검출: <strong>가지 봉지, 잎채소 봉지, 마늘망 추정</strong></td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td><strong>Custom YOLO26s — <code>body_guard_01</code></strong></td>
+              <td><span class="tag guard">실운영 · 프라이버시</span></td>
+              <td><code>body_guard_01/.../best.pt</code><br>19.37 MB</td>
+              <td>신체 일부(<strong>body_part</strong>) 전용 감지 모델. 전신 YOLO26s + YOLOE와 3중 합산하여 사람/손 프레임 저장을 메모리 단계에서 차단</td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td><strong>Grounding DINO Tiny (ONNX)</strong></td>
+              <td><span class="tag onnx">ONNX 스택 · 검출</span></td>
+              <td><code>grounding-dino-tiny.onnx</code> (685.46 MB, Release)<br>+ <code>vocab.txt</code> (BERT WordPiece, 0.22 MB)</td>
+              <td>초기 단건 사진 정밀 분석기(<code>ai-lite</code>)용 텍스트 프롬프트 기반 오픈-보캐뷸러리 상품 검출기 (<code>onnx-community/grounding-dino-tiny-ONNX</code>)</td>
+              <td>ONNX Runtime GPU 1.23.2<br>(Apache-2.0)</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td><strong>FastSAM-s (ONNX)</strong></td>
+              <td><span class="tag onnx">ONNX 스택 · 분할</span></td>
+              <td><code>FastSAM-s.onnx</code><br>45.06 MB (Release)</td>
+              <td><code>ai-lite</code> 상품 윤곽 세그멘테이션 및 지정 ROI 내 매대 빈자리(결품) 면적 비율 추정 (<code>SpatialHub/fastsam-onnx</code>)</td>
+              <td>ONNX Runtime GPU 1.23.2<br>(GPL-3.0 / AGPL-3.0 메타데이터)</td>
+            </tr>
+            <tr>
+              <td>11</td>
+              <td><strong>Pilot YOLO26s — <code>pilot_veg_01</code></strong></td>
+              <td><span class="tag pilot">파일럿 1차</span></td>
+              <td><code>pilot_veg_01_best.pt</code><br>19.38 MB</td>
+              <td>초기 채소 2종 파일럿 모델: <strong>알배기, 콜라비</strong></td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>12</td>
+              <td><strong>Pilot YOLO26s — <code>pilot_citrus_01</code></strong></td>
+              <td><span class="tag pilot">파일럿 2차</span></td>
+              <td><code>pilot_citrus_01_best.pt</code><br>19.40 MB</td>
+              <td>감귤·채소 6종 파일럿 모델: <strong>알배기, 콜라비, 레몬, 자몽, 라임, 망포장 과일</strong></td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>13</td>
+              <td><strong>Google Antigravity (Gemini)</strong></td>
+              <td><span class="tag agent">AI 개발 에이전트</span></td>
+              <td>개발·구축 어시스턴트</td>
+              <td>WSL2 미러링 네트워크/방화벽 구축, Canon EOS 70D C# 브리지, YOLO26s 학습·추론 서버, Body Guard, 3D 매장 레이아웃 UI 및 GitHub 배포 자동화</td>
+              <td>Google DeepMind / Antigravity</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="repos">
+    <h2>4. GitHub 저장소 2가지 형태 안내</h2>
+    <p class="sec-sub">목적에 따라 바로 웹에서 예시를 보는 <strong>공개 HTML 데모 저장소</strong>와 모든 소스·AI 가중치가 포함된 <strong>비공개 전체 저장소</strong> 2가지 형태로 구성되어 있습니다.</p>
+    <div class="notice">
+      <div class="box">
+        <h3>형태 1 · 예시 HTML 전용 저장소 (<code>mede-ai-demo</code> · Public)</h3>
+        <ul>
+          <li>현재 보고 계신 GitHub Pages 정적 웹 데모 저장소입니다.</li>
+          <li>실시간 매대 모니터링 UI 시연, YOLO26s 추론 결과 검사기, Three.js 3D 매장 레이아웃·매대 모형, ONNX 한 장 분석 리포트가 포함되어 있습니다.</li>
+          <li>모든 샘플 이미지는 Body Guard 프라이버시 검증을 통과한 순수 농산물 매대 사진만 사용했습니다.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>형태 2 · 전체 소스 &amp; 모든 AI 모델 포함 저장소 (<code>mede-ai-full</code> · Private)</h3>
+        <ul>
+          <li>WSL2 YOLO 서버(<code>mede-yolo</code>), Canon 브리지·웹·3D 매장 레이아웃(<code>mede-live</code>), ONNX 스택(<code>mede-ai-onnx</code>), Windows Canon 70D C# 서버(<code>canon-shelf-ai</code>), systemd/nginx/방화벽 설정(<code>infra</code>) 전체를 포함합니다.</li>
+          <li>9종의 YOLO <code>.pt</code> 가중치(각 19~30MB)와 <code>vocab.txt</code>가 저장소에 직접 포함되어 있습니다.</li>
+          <li>대용량 모델 3종(<code>grounding-dino-tiny.onnx</code> 685MB, <code>mobileclip2_b.ts</code> 242MB, <code>FastSAM-s.onnx</code> 45MB)은 <strong>GitHub Release <code>v1.0.0-models</code></strong>에 함께 업로드되어 1줄 스크립트로 원복·SHA-256 검증됩니다.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong>MEDE AI · 스마트 매장 모니터링(HTML 시연판)</strong></div>
+    <div>Built with YOLO26s, YOLOE-26s-seg, MobileCLIP2-B, Grounding DINO Tiny, FastSAM-s, Three.js &amp; Google Antigravity (Gemini)</div>
+  </div>
+</footer>
+</body>
+</html>
