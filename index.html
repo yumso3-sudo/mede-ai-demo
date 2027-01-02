@@ -225,8 +225,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     </div>
     <div class="hero-stats">
       <div class="stat">
-        <strong>12종</strong>
-        <span>비전·언어 AI 모델 가중치<br>(실운영 10종 + 파일럿 2종)</span>
+        <strong>13종</strong>
+        <span>비전·언어 AI 모델 가중치<br>(평면도 51종 포함 · 파일럿 2종)</span>
       </div>
       <div class="stat">
         <strong>1분 주기</strong>
@@ -280,7 +280,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         </div>
         <div class="card-body">
           <h3>3D 매장 레이아웃 &amp; 천장 카메라 17대 시야각</h3>
-          <p>연결형 6곳·파렛트형 12곳 매대 배치와 천장(+2.0m) 카메라 17대의 화각(FOV)을 3D 회전과 2D 평면도로 전환하며 검색·점검할 수 있습니다.</p>
+          <p>연결형 6곳·파렛트형 12곳·<strong>흰색 기둥 4곳(클릭 차단)</strong> 매대 배치, 상품 팝업(<strong>상품명·이미지·매대 모형 선택</strong>), 천장(+2.0m) 카메라 17대 화각을 3D/2D로 전환하며 점검할 수 있습니다.</p>
           <div class="card-foot"><span>3D 매장 배치 열기</span><span>→</span></div>
         </div>
       </a>
@@ -400,8 +400,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
             </tr>
             <tr>
               <td>4</td>
+              <td><strong>Custom YOLO26s — <code>mede-floorplan-51-v2</code></strong></td>
+              <td><span class="tag live">실운영 · 전체 51종</span></td>
+              <td><code>models/floorplan_all/best.pt</code><br>19.45 MB</td>
+              <td>평면도 배치 43종 + 확장 카탈로그 8종 <strong>전체 51종 농산물</strong> 통합 검출 (75 epochs, V2 Precision 71.3% / mAP50 41.8%, 4.9ms/img)</td>
+              <td>Ultralytics YOLO26s Fine-tuned</td>
+            </tr>
+            <tr>
+              <td>5</td>
               <td><strong>Custom YOLO26s — <code>mede-produce-03</code></strong></td>
-              <td><span class="tag live">실운영 · 주력 커스텀</span></td>
+              <td><span class="tag live">실운영 · 기존 7종</span></td>
               <td><code>models/custom/best.pt</code><br>19.40 MB</td>
               <td>농산물 7종 정밀 검출 (60 epochs, imgsz 896, multi-scale 896/960/1024): <strong>알배기, 콜라비, 레몬, 자몽, 라임, 망포장 과일, 메로골드자몽</strong></td>
               <td>Ultralytics YOLO26s Fine-tuned</td>
@@ -500,7 +508,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <h3>형태 2 · 전체 소스 &amp; 모든 AI 모델 포함 저장소 (<code>mede-ai-full</code> · Private)</h3>
         <ul>
           <li>WSL2 YOLO 서버(<code>mede-yolo</code>), Canon 브리지·웹·3D 매장 레이아웃(<code>mede-live</code>), ONNX 스택(<code>mede-ai-onnx</code>), Windows Canon 70D C# 서버(<code>canon-shelf-ai</code>), systemd/nginx/방화벽 설정(<code>infra</code>) 전체를 포함합니다.</li>
-          <li>9종의 YOLO <code>.pt</code> 가중치(각 19~30MB)와 <code>vocab.txt</code>가 저장소에 직접 포함되어 있습니다.</li>
+          <li>10종의 YOLO <code>.pt</code> 가중치(평면도 전체 51종 포함, 각 19~30MB)와 <code>vocab.txt</code>가 저장소에 직접 포함되어 있습니다.</li>
           <li>대용량 모델 3종(<code>grounding-dino-tiny.onnx</code> 685MB, <code>mobileclip2_b.ts</code> 242MB, <code>FastSAM-s.onnx</code> 45MB)은 <strong>GitHub Release <code>v1.0.0-models</code></strong>에 함께 업로드되어 1줄 스크립트로 원복·SHA-256 검증됩니다.</li>
         </ul>
       </div>
