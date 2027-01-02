@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDE 매대 · 서버 UI 시연</title>
+<style>
+.group span{white-space:nowrap}.result>div:first-child{flex-shrink:0}.result .group{row-gap:8px}
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#132e2b;--green:#006a52}
+body{margin:0;background:#f2f5f4;color:var(--ink);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+header{background:#0b332d;color:white}
+.head,main{width:min(1180px,94%);margin:auto}
+.head,.heading,.status,.brand,.tools,.group,.number{display:flex;align-items:center}
+.head,.heading{justify-content:space-between}
+.head{min-height:68px;gap:10px}
+.brand{font:bold 20px Arial,sans-serif;letter-spacing:1.2px;gap:11px}
+.brand span{font:bold 15px "Malgun Gothic",sans-serif;border-left:1px solid #ffffff43;padding-left:12px;color:#dcf8ee}
+.status{gap:9px;font-size:13px;color:#e7f4f0}
+.status i{height:8px;width:8px;border-radius:50%;background:#f6bb5d}
+.status.good i{background:#56e7ad;box-shadow:0 0 0 4px #64ffc833}
+.status.bad i{background:#fe8a77}
+main{padding:24px 0;display:grid;gap:18px}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+section{min-width:0}
+.panel{background:white;border:1px solid #d9e3df;padding:0 14px 14px;border-radius:15px}
+.heading{min-height:58px;gap:5px}
+h2{font-size:16px;margin:0;font-weight:700}
+.tools{gap:10px;font-size:12px;color:#506964}
+.tools button{font:inherit;font-weight:700;color:var(--green);border:1px solid #b8d5cd;background:#ecf8f4;padding:6px 12px;border-radius:8px;cursor:pointer}
+.tools button:hover:enabled{background:#d8f3ea}
+.tools button:disabled{background:#f6f8f7;color:#74847f;border-color:#d9e4e1;cursor:default}
+.view{position:relative;background:#142828;width:100%;aspect-ratio:3/2;border-radius:9px;overflow:hidden}
+.planPanel{display:grid;gap:10px}
+.planPanel .heading{min-height:52px;flex-wrap:wrap;gap:8px}
+.planBody{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:14px;align-items:stretch}
+.planStage{position:relative;background:#eef3f0;border:1px solid #d5e0db;border-radius:11px;overflow:hidden;aspect-ratio:728/578;width:100%}
+#floorSvg{display:block;width:100%;height:100%;user-select:none}
+.planSide{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden}
+.sideFocus{background:#f3f8f6;border:1.5px solid #cfe0da;border-radius:11px;padding:12px 13px;display:grid;gap:8px;min-width:0}
+.sideFocus.ok{background:#edf9f4;border-color:#86d6b5}
+.sideFocus.warn{background:#fff8eb;border-color:#f3c46b}
+.sideFocus.alert{background:#fef2f2;border-color:#f59e9e}
+.sideFocusHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sideFocusId{font-size:15.5px;font-weight:800;color:#0b332d;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sideFocusPct{font:800 28px/1 Arial,sans-serif;color:#059669;white-space:nowrap}
+.sideFocus.warn .sideFocusPct{color:#b45309}
+.sideFocus.alert .sideFocusPct{color:#dc2626}
+.sideFocus.empty .sideFocusPct{font-size:16px;color:#475569}
+.sideFocusSub{font-size:12px;color:#496660;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sideChips{display:flex;flex-wrap:wrap;gap:5px}
+.sideChip{font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:#ffffff;border:1px solid #d3e1dc;color:#1b3b35}
+.zoneListWrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;border:1px solid #dce6e2;border-radius:11px;background:#fafcfb;overflow:hidden}
+.zoneListTitle{font-size:12px;font-weight:700;color:#48635d;padding:8px 11px;border-bottom:1px solid #e3ece8;background:#f2f7f5;display:flex;justify-content:space-between;align-items:center}
+.prodTools{display:flex;align-items:center;gap:5px;padding:6px 7px;border-bottom:1px solid #e6eeea;background:#ffffff}
+#prodSearch{flex:1;min-width:0;height:28px;padding:0 8px;border:1px solid #cddbd5;border-radius:7px;font:inherit;font-size:12px;color:#14362c;background:#f8fbfa}
+#prodSearch:focus{outline:none;border-color:#006a52;background:#ffffff}
+.prodFilt{display:inline-flex;gap:2px;flex-shrink:0}
+.prodFilt button{font:inherit;font-size:11px;font-weight:700;padding:4px 6px;border-radius:6px;border:1px solid #d5e2dd;background:#f5f9f7;color:#47645e;cursor:pointer;white-space:nowrap}
+.prodFilt button.active{background:#006a52;border-color:#006a52;color:#ffffff}
+.zoneList{overflow-y:auto;overflow-x:hidden;max-height:392px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:5px}
+.zoneRow{display:flex;align-items:center;gap:7px;width:100%;min-width:0;overflow:hidden;text-align:left;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:transparent;cursor:pointer;font:inherit;color:#173530}
+.zoneRow:hover{background:#edf6f2}
+.zoneRow.active{background:#e1f4ec;border-color:#006a52;font-weight:700}
+.zoneDot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#94a3b8}
+.zoneDot.ok{background:#059669}
+.zoneDot.warn{background:#d97706}
+.zoneDot.alert{background:#dc2626;box-shadow:0 0 0 3px #fecaca}
+.zoneDot.off{background:#0f766e}
+.zoneRowShelf{font-weight:800;font-size:11px;padding:1px 5px;border-radius:5px;background:#e8f1ee;color:#1e4d43;flex-shrink:0}
+.zoneRowProd{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#153630;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zoneRowPct{font-size:12px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap;background:#e8efed;color:#475569;flex-shrink:0}
+.zoneRowPct.ok{background:#dcfce7;color:#065f46}
+.zoneRowPct.warn{background:#fef3c7;color:#92400e}
+.zoneRowPct.alert{background:#fee2e2;color:#991b1b}
+.prodCell{cursor:pointer}
+.prodCell .cellRect{transition:stroke-width .12s ease,filter .12s ease}
+.prodCell:hover .cellRect{filter:brightness(.95);stroke:#006a52;stroke-width:1.8}
+.camTagPill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#275249;background:#e6f3ee;border:1px solid #c5dfd6;padding:4px 9px;border-radius:999px;white-space:nowrap}
+#activeProduct{font:700 15px inherit;font-family:inherit;font-size:14.5px;font-weight:700;padding:7px 26px 7px 11px;border-radius:9px;border:1px solid #c1dad0;color:#08674c;background:#fff;cursor:pointer;max-width:240px}
+@media(max-width:960px){
+  .planBody{grid-template-columns:1fr;gap:10px}
+  .zoneList{max-height:210px;grid-template-columns:1fr 1fr;gap:4px}
+}
+@media(max-width:520px){
+  .zoneList{grid-template-columns:1fr}
+}
+.planFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;font-size:12px;color:#45605b;flex-wrap:wrap}
+.planSpot{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+.planSpot b{color:#0c352d;white-space:nowrap}
+.planSpot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.planLegend{display:inline-flex;align-items:center;gap:10px;font-size:12px;color:#4d6762;white-space:nowrap;flex-shrink:0}
+.planLegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.footLinks{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;flex-shrink:0}
+.footLinks a{color:#006a52;font-weight:700;text-decoration:none}
+.footLinks a:hover{text-decoration:underline}
+.camZone{cursor:pointer}
+.camZone .zoneHit{transition:fill-opacity .15s ease,stroke-opacity .15s ease}
+.camZone:hover .zoneHit{fill-opacity:.26;stroke-opacity:.95}
+@keyframes zonePulse{0%,100%{opacity:.95}50%{opacity:.35}}
+.zonePulse{animation:zonePulse 1.4s ease-in-out infinite}
+@media(max-width:960px){
+  .planBody{grid-template-columns:1fr;gap:10px}
+}
+canvas{display:block;width:100%;height:100%;object-fit:contain}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#1b3633,#132826);color:#ecf6f3;font-weight:700;gap:6px;padding:10px}
+.overlay svg{width:42px;height:42px;stroke:#8eadac;stroke-width:1.4;fill:none;margin-bottom:5px;stroke-linejoin:round;stroke-linecap:round}
+.overlay small{font-size:13px;color:#afc8c2;font-weight:400}
+[hidden]{display:none!important}
+#stamp{position:absolute;left:10px;bottom:10px;color:#fff;background:#11241fd9;font-size:12px;padding:4px 9px;border-radius:6px}
+.result{border-radius:15px;background:#00664f;padding:18px 24px 16px;color:white;display:grid;gap:14px;transition:background .25s ease,box-shadow .25s ease}
+.result.warn{background:#a15308}
+.result.alert{background:#b42318;box-shadow:0 0 0 4px #f0443838}
+.result.off{background:#235247}
+.alertBanner{display:flex;align-items:center;gap:10px;background:#ffffff24;border:1px solid #ffffff45;border-radius:10px;padding:9px 13px;font-size:14px;font-weight:700;animation:alertPulse 1.6s ease-in-out infinite}
+.alertBanner svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.alertBanner span{flex:1;min-width:0;word-break:keep-all}
+.alertBanner button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:7px;border:1px solid #ffffff66;background:#ffffff;color:#991b1b;cursor:pointer;white-space:nowrap}
+.alertBanner button:hover{background:#fef2f2}
+@keyframes alertPulse{0%,100%{background:#ffffff24}50%{background:#ffffff36}}
+.stockTop{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.stockHead{min-width:0}
+.stockHead h2{font-size:17px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.methodBadge{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ffffff22;color:#eafff7;white-space:nowrap}
+.checkLink{font-size:12.5px;font-weight:600;color:#dcffeb;white-space:nowrap;text-decoration:none;opacity:.92}
+.checkLink:hover{text-decoration:underline;opacity:1}
+#details{font-size:13px;color:#d6f0e7;margin-top:4px;word-break:keep-all}
+.result.warn #details{color:#fef3c7}
+.result.alert #details{color:#fee2e2}
+.group{gap:14px;flex-wrap:wrap;margin-left:auto;margin-right:10px}
+.group span{display:flex;align-items:center;gap:7px;font-size:14px}
+.group i{width:10px;height:10px;border-radius:3px;background:#a3f6bc;flex-shrink:0}
+.group i.purple{background:#e7b5ff}
+.number{gap:3px;align-items:baseline;white-space:nowrap;font-size:22px;font-weight:700;flex-shrink:0}
+.number b{font:700 48px/1 Arial;letter-spacing:-.02em}
+.stockMeter{display:grid;gap:6px;padding-top:16px}
+.meterTrack{position:relative;height:12px;border-radius:999px;background:#ffffff29;overflow:visible}
+#meterFill{height:100%;width:0%;border-radius:999px;background:#8ef0c5;transition:width .35s ease,background .25s ease}
+.result.warn #meterFill{background:#fde68a}
+.result.alert #meterFill{background:#fecaca}
+.result.off #meterFill{background:#b7d8ce}
+#meterMark{position:absolute;top:-4px;bottom:-4px;left:30%;width:2.5px;background:#fff;border-radius:2px;box-shadow:0 0 0 1.5px #00000038;transition:left .2s ease,opacity .2s ease}
+#meterMarkLabel{position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#fff;background:#00000042;padding:1px 6px;border-radius:5px;pointer-events:none}
+.result.off #meterMark{opacity:.42}
+.meterScale{display:flex;justify-content:space-between;font-size:11px;color:#ffffffb8;font-weight:600}
+.alertMenu{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid #ffffff26}
+.alertField{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#ebfff7}
+#alertPct{font:inherit;font-size:13.5px;font-weight:700;padding:6px 26px 6px 10px;border-radius:8px;border:1px solid #ffffff52;background:#ffffff;color:#10382e;cursor:pointer}
+.result.alert #alertPct{color:#7f1d1d}
+.alertBtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid #ffffff3b;background:#ffffff1a;color:#fff;cursor:pointer;white-space:nowrap}
+.alertBtn:hover:enabled{background:#ffffff2e}
+.alertBtn:disabled{opacity:.48;cursor:default}
+.alertBtn[aria-pressed=true]{background:#ffffff;color:#0a4d3c;border-color:#ffffff}
+.result.warn .alertBtn[aria-pressed=true]{color:#7c3a04}
+.result.alert .alertBtn[aria-pressed=true]{color:#991b1b}
+.alertBtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.alertSpacer{margin-left:auto}
+#alertSaveNote{font-size:12px;font-weight:700;color:#e7fff5;opacity:.92}
+@media(max-width:860px){
+.head{min-height:55px}.status{font-size:12px}.brand{font-size:17px;gap:7px}.brand span{font-size:13px;padding-left:7px}
+main{gap:12px;padding:14px 0;max-width:620px}.views{grid-template-columns:1fr;gap:12px}.panel{padding:0 10px 10px}.view{max-height:32svh;width:100%}.heading{min-height:46px}
+h2,.stockHead h2{font-size:15px}.tools{gap:6px;font-size:11px}.tools button{padding:5px 8px}
+.result{padding:14px 16px;gap:11px}.stockTop{display:grid;grid-template-columns:1fr auto;gap:6px}.number{grid-column:2;grid-row:1;font-size:18px}.number b{font-size:38px}.group{margin:0;grid-column:1/-1;gap:10px}.group:empty{display:none}.group span{font-size:13px}
+#details{font-size:12px}.overlay{font-size:14px}.overlay small{font-size:12px}.overlay svg{width:32px;height:32px}
+.alertMenu{gap:6px}.alertSpacer{display:none}.alertBtn{font-size:12px;padding:5px 9px}#alertPct{font-size:12.5px;padding:5px 22px 5px 8px}
+}
+.menu,.menu nav,.menu nav a{display:flex;align-items:center}
+.menu{gap:19px}.brand{padding-right:19px;border-right:1px solid #ffffff45}
+.menu nav{gap:22px;align-self:stretch}
+.menu nav a{height:68px;position:relative;color:#c2d8d2;line-height:1;text-decoration:none;white-space:nowrap;font-size:15px;font-weight:600}
+.menu a[aria-current],.menu a:hover{color:#fff}
+.menu a[aria-current]::after{content:"";position:absolute;height:3px;border-radius:2px;bottom:0;left:0;right:0;background:#80e5b5}
+@media(max-width:860px){.menu nav{gap:15px}.menu{gap:13px}.menu .brand{padding-right:13px;gap:6px}.menu .brand svg{width:22px}.menu nav a{height:55px;font-size:14px}}
+@media(max-width:590px){.head{position:relative}.head .status{font-size:11px;gap:6px;line-height:1.35}.menu{gap:10px}.menu nav{gap:12px}.menu .brand{font-size:16px;padding-right:10px}.menu nav a{font-size:13px}.head .status span{max-width:82px;text-align:right;word-break:keep-all}}
+@media(max-width:395px){.head .status span{max-width:61px;font-size:10px}.menu .brand svg{width:18px}}
+.result .group{column-gap:16px}.result .group span{white-space:nowrap}@media(min-width:861px) and (max-width:1120px){.result .group{justify-content:flex-end;max-width:500px}}
+ .privacy{display:inline-flex;align-items:center;gap:6px;margin-right:auto;margin-left:10px;padding:3px 8px;border-radius:6px;color:#155f50;background:#e1f4ed;font-size:12px;font-weight:600}
+.privacy::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.privacy.hold{color:#8f4b0b;background:#fff1d9}.privacy.error{color:#9d3434;background:#ffebeb}
+#liveHelp,#shotHelp{word-break:keep-all;text-align:center;padding:0 10px}
+@media(max-width:420px){.privacy{font-size:10px;margin-left:4px;padding:3px 5px}#timer{font-size:10px}}
+</style>
+<style>
+.demoRibbon{background:#e5f5ee;border-bottom:1px solid #c3e2d5;color:#11463b;font-size:12.5px}
+.demoRibbonInner{width:min(1180px,94%);margin:auto;padding:7px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.demoRibbonNote{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.demoRibbonNote b{background:#0b332d;color:#78dfb6;font-size:11px;padding:2px 8px;border-radius:999px;letter-spacing:.02em}
+.demoRibbonBtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.demoRibbonBtns button{font:inherit;font-size:12px;font-weight:700;padding:4px 10px;border-radius:7px;border:1px solid #9fd0be;background:#fff;color:#0e5242;cursor:pointer}
+.demoRibbonBtns button:hover{background:#d7f2e7}
+.demoRibbonBtns button.active{background:#006a52;border-color:#006a52;color:#fff}
+.demoRibbonBtns button.warnBtn{border-color:#f2b8b5;color:#991b1b;background:#fff5f5}
+.demoRibbonBtns button.warnBtn:hover,.demoRibbonBtns button.warnBtn.active{background:#dc2626;border-color:#dc2626;color:#fff}
+</style><script src="../demo-backend.js"></script><link rel="stylesheet" href="../twin/archive-v1.css"><script defer src="../twin/archive-v2.js"></script><style>
+.homeBar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.homeBar label{display:flex;align-items:center;gap:10px;color:#365b50;font-size:14px;font-weight:700}
+#activePlace{font:700 15px inherit;font-family:inherit;font-size:15px;font-weight:700;padding:7px 28px 7px 12px;border-radius:9px;border:1px solid #c1dad0;color:#08674c;background:#fff;cursor:pointer}
+#placeNotice{font-size:12px;color:#885414;margin-right:auto}
+@media(max-width:600px){.homeBar{flex-wrap:wrap}.homeBar label{font-size:13px;gap:6px}.homeBar .arcLink{padding:7px 9px;font-size:12px}#placeNotice:not(:empty){order:3;flex-basis:100%}#placeNotice:empty{display:none}}
+</style></head>
+<body>
+<header><div class="head">
+<div class="menu"><div class="brand"><svg width="27" height="25" viewBox="0 0 28 25" fill="none" stroke="#78dfb6" stroke-width="2.5" stroke-linecap="round"><path d="M2 20V4h24v16M2 12h24M2 20h24M9 7v3m10 5v3"/></svg>MEDE</div><nav aria-label="화면 선택"><a href="./index.html" aria-current="page">매대</a><a href="../twin/index.html">매장레이아웃</a><a href="../train/index.html">학습 스튜디오</a><a href="../index.html">데모 포털</a></nav></div>
+<div class="status" id="status"><i></i><span id="cam">Canon EOS 70D · 연결 확인 중</span></div>
+</div></header>
+<div class="demoRibbon" role="region" aria-label="서버 UI 시연 컨트롤">
+  <div class="demoRibbonInner">
+    <span class="demoRibbonNote"><b>서버 UI 시연</b> 실제 <code>192.168.0.2</code> 운영 화면과 동일한 인터랙티브 UI (설정은 브라우저에 저장)</span>
+    <div class="demoRibbonBtns">
+      <button type="button" id="demoNormalBtn" class="active">정상 진열</button>
+      <button type="button" id="demoAlertBtn" class="warnBtn">보충 알림 시연 (28%)</button>
+      <button type="button" id="demoBodyBtn">신체 감지 차단 시연</button>
+      <button type="button" id="demoResetBtn">초기화</button>
+    </div>
+  </div>
+</div>
+<main><div class="homeBar"><label>선택 상품 <select id="activeProduct" aria-label="상품 선택"></select></label><span id="camLinkTag" class="camTagPill" hidden></span><span id="placeNotice" role="status"></span><button type="button" class="arcLink" data-archive=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/></svg>기존 감지내역</button></div>
+<section class="panel planPanel" id="planSection">
+<div class="heading">
+  <h2>매장 평면도 상품별 진열 잔량</h2>
+  <div class="tools">
+    <a href="../twin/index.html" class="footLinks" style="color:#006a52;font-weight:700;text-decoration:none">평면도 편집 ↗</a>
+  </div>
+</div>
+<div class="planBody">
+  <div class="planStage" id="planWrap">
+    <svg id="floorSvg" viewBox="-4 -2 728 578" preserveAspectRatio="xMidYMid meet" role="img" aria-label="매장 평면도 상품별 진열 잔량 표시"></svg>
+  </div>
+  <aside class="planSide" aria-label="선택 상품 상세 및 전체 상품 잔량 목록">
+    <div class="sideFocus empty" id="sideFocusCard">
+      <div class="sideFocusHead">
+        <div class="sideFocusId" id="sideFocusId">📍 상품 선택</div>
+        <div class="sideFocusPct" id="sideFocusPct">대기</div>
+      </div>
+      <div class="sideFocusSub"><span id="sideFocusMeta">평면도에서 상품을 선택하면 잔량을 표시합니다.</span><span id="sideFocusTh"></span></div>
+      <div class="sideChips" id="sideFocusChips"></div>
+    </div>
+    <div class="zoneListWrap">
+      <div class="zoneListTitle"><span>전체 상품별 잔량</span><span id="measuredSummary">0 / 67 측정</span></div>
+      <div class="prodTools">
+        <input id="prodSearch" type="search" placeholder="상품명 검색" aria-label="상품명 검색" autocomplete="off">
+        <div class="prodFilt" role="group" aria-label="상품 필터">
+          <button type="button" data-pfilt="all" class="active">전체</button>
+          <button type="button" data-pfilt="measured">측정</button>
+          <button type="button" data-pfilt="alert">보충</button>
+        </div>
+      </div>
+      <div class="zoneList" id="zoneList"></div>
+    </div>
+  </aside>
+</div>
+<div class="planFoot">
+  <div class="planSpot"><span id="planHint">평면도 상품 칸이나 우측 목록을 클릭하면 해당 상품의 잔량과 알림 기준을 확인·설정할 수 있습니다.</span></div>
+  <div class="planLegend"><span><i style="background:#059669"></i>정상</span><span><i style="background:#d97706"></i>주의</span><span><i style="background:#dc2626"></i>보충 필요</span><span><i style="background:#94a3b8"></i>미측정</span></div>
+</div>
+</section>
+
+<div class="views">
+<section class="panel"><div class="heading"><h2>라이브뷰</h2><span id="privacyBadge" class="privacy">저장 전 신체 검사</span><div class="tools" id="liveState">연결 확인 중</div></div>
+<div class="view" id="liveWrap">
+<canvas id="live" aria-label="실시간 카메라 영상"></canvas>
+<div class="overlay" id="liveWait">
+<svg viewBox="0 0 32 32"><path d="M4 10h5l3-4h8l3 4h5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2Z"/><circle cx="16" cy="18" r="6"/><path d="M25 14h1"/></svg>
+<span id="liveTitle">카메라 연결 확인 중</span><small id="liveHelp"></small></div></div>
+<div class="planFoot" style="margin-top:8px">
+  <div class="planSpot"><span>실시간 카메라 영상 · 신체 감지 시 자동 보호</span></div>
+</div></section>
+<section class="panel"><div class="heading"><h2>촬영 사진</h2><div class="tools"><span id="timer">1분마다 자동 촬영</span><button id="now" disabled>지금 촬영</button></div></div>
+<div class="view">
+<canvas id="shot" aria-label="마지막 촬영 사진과 검출된 상품 표시"></canvas>
+<div class="overlay" id="shotWait">
+<svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="22" rx="3"/><path d="m4 23 7-7 5 5 4-4 8 7"/><circle cx="21" cy="12" r="2.5"/></svg>
+<span id="shotTitle">첫 촬영 대기 중</span><small id="shotHelp">카메라가 연결되면 자동으로 촬영합니다.</small></div>
+<div id="stamp" hidden></div></div>
+<div class="planFoot" style="margin-top:8px">
+  <div class="planSpot"><span>AI 모델: <b id="aiModelLabel">확인 중</b></span></div>
+  <div class="footLinks"><a href="../train/index.html">학습 스튜디오 ↗</a></div>
+</div></section>
+</div>
+<section class="result" id="stockCard" aria-live="polite">
+<div class="alertBanner" id="alertBanner" hidden role="alert">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+  <span id="alertText"></span>
+  <button type="button" id="ackAlertBtn">알림 확인</button>
+</div>
+<div class="stockTop">
+  <div class="stockHead">
+    <h2><span id="stockTitle">상품 진열 잔량</span> <span id="methodBadge" class="methodBadge" hidden></span><a href="../demos/produce-check.html#all" class="checkLink">사진 검사 ↗</a></h2>
+    <div id="details">촬영한 사진에서 상품별 진열 잔량(%)을 판독합니다.</div>
+  </div>
+  <div class="group" id="groups"></div>
+  <div class="number"><b id="pct">—</b><span id="pctUnit">%</span></div>
+</div>
+<div class="stockMeter" aria-label="매대 진열 잔량 게이지">
+  <div class="meterTrack">
+    <div id="meterFill"></div>
+    <div id="meterMark" style="left:30%"><span id="meterMarkLabel">알림 30%</span></div>
+  </div>
+  <div class="meterScale"><span>0% (품절)</span><span>50%</span><span>100% (만재)</span></div>
+</div>
+<div class="alertMenu" role="group" aria-label="보충 알림 기준 설정">
+  <label class="alertField"><span>알림 기준</span>
+    <select id="alertPct" aria-label="보충 알림 기준 퍼센트">
+      <option value="10">10% 이하</option>
+      <option value="15">15% 이하</option>
+      <option value="20">20% 이하</option>
+      <option value="25">25% 이하</option>
+      <option value="30" selected>30% 이하</option>
+      <option value="35">35% 이하</option>
+      <option value="40">40% 이하</option>
+      <option value="45">45% 이하</option>
+      <option value="50">50% 이하</option>
+      <option value="60">60% 이하</option>
+      <option value="70">70% 이하</option>
+      <option value="80">80% 이하</option>
+      <option value="90">90% 이하</option>
+    </select>
+  </label>
+  <button type="button" class="alertBtn" id="alertToggle" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span id="alertToggleTxt">알림 켜짐</span>
+  </button>
+  <button type="button" class="alertBtn" id="soundToggle" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <span id="soundToggleTxt">소리 켜짐</span>
+  </button>
+  <button type="button" class="alertBtn" id="testAlertBtn">알림 테스트</button>
+  <span class="alertSpacer"></span>
+  <button type="button" class="alertBtn" id="calibrateBtn" disabled title="현재 진열 상태를 100% 만재 기준으로 등록">현재 100% 기준 등록</button>
+  <button type="button" class="alertBtn" id="resetCalBtn" hidden title="등록된 100% 기준을 해제하고 자동 판독으로 복원">자동 판독</button>
+  <span id="alertSaveNote" role="status"></span>
+</div>
+</section></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pause=ms=>new Promise(r=>setTimeout(r,ms));
+let online=false, checking=false, polling=false, taking=false, last=null, message='', pictureAt=0;
+let currentPlace='', switching=false, userPickedProduct=false;
+let previewGuard='', selectedCellId=null, hoverCellId=null, prodFilter='all', floorStock={active:'',places:{},productAlerts:{}}, testFloorOverride=null;
+
+// --- Store Floorplan Geometry (exact sync with /twin/ zones.js & cameras.js + /twin/layout-data) ---
+const PLAN_GROUPS=[], PLAN_LOCS=[], PLAN_ORIG_CELLS=[], PLAN_ORIG_GROUPS={}, PLAN_BOUNDS=new Map();
+(function initPlanGeometry(){
+  function make(id,title,x,z,w,d,solo=false){
+    const g={id,title,x,z,w,d,solo,cells:[],sections:[]};
+    PLAN_GROUPS.push(g);return g;
+  }
+  function add(g,side,row,x,z,w,d,entries){
+    const zone={side,row,x,z,w,d,group:g,items:[]};g.sections.push(zone);
+    let y=z,all=entries.reduce((v,a)=>v+(a[2]||1),0);
+    for(const [name,kind,weight=1] of entries){
+      const cell={name,kind,pillar:kind==='void',x,z:y,w,d:d*weight/all,zone,group:g,id:PLAN_LOCS.length};
+      g.cells.push(cell);zone.items.push(cell);PLAN_LOCS.push(cell);y+=cell.d;
+    }
+  }
+  function island(id,title,x,end,rows,low=false){
+    const [z,hi,lo,bottom]=low?[376,416,530,570]:[116,156,276,316],span=(end-x)/2;
+    const g=make(id,title,x,z,end-x,bottom-z);
+    for(let side=0;side<2;side++){
+      const a=x+span*side;
+      add(g,side,0,a,z,span,hi-z,[rows[0][side]]);
+      add(g,side,1,a,hi,span,lo-hi,rows[1][side]);
+      add(g,side,2,a,lo,span,bottom-lo,[rows[2][side]]);
+    }
+  }
+  const blank=['','void'];
+  island('A1','딸기 · 토마토',51,179,[
+    [['딸기','berry'],['딸기','berry']],
+    [[['딸기류','berry'],['토마토류','tomato']],[['만감류','citrus'],blank,['감귤류','mandarin']]],
+    [['대추방울','cherryTom'],['배(봉)','pear']]
+  ]);
+  island('A2','사과 · 단감',342,470,[
+    [['생블루베리','blue'],['체리','cherry']],
+    [[['사과류','apple'],['대봉시','persimmon']],[['수입과일류','imported'],['단감류','persimmon']]],
+    [['아보카도벌크','avocado'],['단감(대)','persimmon']]
+  ]);
+  island('A3','키위 · 바나나',568,712,[
+    [['제주골드키위','kiwiGold'],['Dole해금키위','kiwiGold']],
+    [[['수입구색','imported'],blank,['수입벌크','imported']],[['바나나구색','banana'],['키위구색','kiwi']]],
+    [['바나나','banana'],['바나나','banana']]
+  ]);
+  island('B1','버섯 · 오이',51,179,[
+    [['참송이','mushroom'],['시금치','spinach']],
+    [[['버섯류','mushroom']],[['해초기획','seaweed',30],['','void',24],['가시오이','cucumber',30],['백오이','lightCuke',30]]],
+    [['새송이','oyster'],['한가득표고','shiitake']]
+  ],true);
+  island('B2','과채 · 배추',342,470,[
+    [['브로커리벌크','broccoli'],['연근1kg 1+1','lotus']],
+    [[['과채류','tomato'],['파프리카류','bell']],[['가지류','eggplant',22],['봄동','spring',23],['로컬단배추','cabbage',22],['배추','cabbage',21],['깐대파','leek',26]]],
+    [['알배기','baby'],['흙대파','leek']]
+  ],true);
+  island('B3','감자 · 양파',568,712,[
+    [['감자1.5kg','potato'],['흙당근2kg','carrot']],
+    [[['감자류','potato',44],['','void',30],['우엉대','burdock',14],['비트','beet',12],['단호박류','pumpkin',14]],[['당근류','carrot',32],['고구마류','yam',44],['양파류','onion',20],['로컬양파','onion',18]]],
+    [['제주무','radish'],['양파1.8kg','onion']]
+  ],true);
+  function pallet(name,kind,x,z,w,d){
+    const g=make('P'+String(PLAN_GROUPS.length-5).padStart(2,'0'),name,x,z,w,d,true);
+    add(g,0,0,x,z,w,d,[[name,kind]]);
+  }
+  pallet('당도선별감귤','mandarin',568,13,70,35);
+  pallet('당도선별감귤','mandarin',638,13,74,35);
+  pallet('상주곶감 / 반건시','dried',2,116,49,40);
+  pallet('한가득사과','apple',222,116,56,40);
+  pallet('한가득사과','apple',222,156,56,40);
+  pallet('고당도감귤','mandarin',222,236,56,40);
+  pallet('샤인1.5kg','grape',222,276,56,40);
+  pallet('밤고구마1.5kg','yam',222,376,56,40);
+  pallet('호박고구마1.5kg','yam',222,416,56,44);
+  pallet('애호박','zucchini',222,490,56,40);
+  pallet('한끼양배추','greenHead',222,530,56,40);
+  pallet('샐러드 / 백설드레싱','salad',2,530,49,40);
+  for(const c of PLAN_LOCS)PLAN_ORIG_CELLS.push({name:c.name,kind:c.kind});
+  for(const g of PLAN_GROUPS){
+    PLAN_ORIG_GROUPS[g.id]={title:g.title,x:g.x,z:g.z,w:g.w,d:g.d};
+    for(const item of [...g.sections,...g.cells]){
+      PLAN_BOUNDS.set(item,{u:(item.x-g.x)/g.w,v:(item.z-g.z)/g.d,w:item.w/g.w,d:item.d/g.d});
+    }
+  }
+})();
+
+let PLAN_CAMS=[];
+function rebuildPlanCameras(){
+  const list=[];
+  for(const g of PLAN_GROUPS){
+    if(g.solo)continue;
+    const hi=g.sections.find(a=>a.row===1).z;
+    const lo=g.sections.find(a=>a.row===2).z;
+    const midZ=(hi+lo)/2;
+    list.push({id:g.id+'-1',label:g.id+' 상단',kind:'island',x:g.x,z:g.z,w:g.w,d:midZ-g.z,cx:g.x+g.w/2,cz:(g.z+midZ)/2,seamZ:hi,groups:[g.id],cells:[],products:[]});
+    list.push({id:g.id+'-2',label:g.id+' 하단',kind:'island',x:g.x,z:midZ,w:g.w,d:(g.z+g.d)-midZ,cx:g.x+g.w/2,cz:(midZ+g.z+g.d)/2,seamZ:lo,groups:[g.id],cells:[],products:[]});
+  }
+  const pairDefs=[
+    ['P01-1','P01','P02'],
+    ['P04-1','P04','P05'],
+    ['P06-1','P06','P07'],
+    ['P08-1','P08','P09'],
+    ['P10-1','P10','P11'],
+  ];
+  for(const [id,aId,bId] of pairDefs){
+    const a=PLAN_GROUPS.find(g=>g.id===aId),b=PLAN_GROUPS.find(g=>g.id===bId);
+    if(!a||!b)continue;
+    const minX=Math.min(a.x,b.x),maxX=Math.max(a.x+a.w,b.x+b.w);
+    const minZ=Math.min(a.z,b.z),maxZ=Math.max(a.z+a.d,b.z+b.d);
+    list.push({id,label:a.title===b.title?a.title:a.title+' · '+b.title,kind:'pallet',x:minX,z:minZ,w:maxX-minX,d:maxZ-minZ,cx:(minX+maxX)/2,cz:(minZ+maxZ)/2,groups:[aId,bId],cells:[],products:[]});
+  }
+  const byId=new Map(list.map(c=>[c.id,c]));
+  for(const cell of PLAN_LOCS){
+    if(cell.kind==='void')continue;
+    const g=cell.group;
+    const matched=[];
+    if(!g.solo){
+      const hi=g.sections.find(a=>a.row===1).z,lo=g.sections.find(a=>a.row===2).z,midZ=(hi+lo)/2;
+      const c1=byId.get(g.id+'-1'),c2=byId.get(g.id+'-2');
+      if(cell.zone.row===0){if(c1)matched.push(c1)}
+      else if(cell.zone.row===2){if(c2)matched.push(c2)}
+      else{
+        const top=cell.z,bot=cell.z+cell.d,mid=(top+bot)/2;
+        if(top<midZ-8&&bot>midZ+8){if(c1)matched.push(c1);if(c2)matched.push(c2)}
+        else if(mid<midZ){if(c1)matched.push(c1)}
+        else{if(c2)matched.push(c2)}
+      }
+    }else{
+      const found=list.find(c=>c.groups.includes(g.id));
+      if(found)matched.push(found);
+    }
+    cell.cameras=matched.map(c=>c.id);
+    for(const c of matched){
+      c.cells.push(cell);
+      if(cell.name&&!c.products.includes(cell.name))c.products.push(cell.name);
+    }
+  }
+  PLAN_CAMS=list;
+}
+rebuildPlanCameras();
+
+const PLAN_PRODS=()=>PLAN_LOCS.filter(c=>!(c.pillar&&c.kind==='void')&&c.kind!=='void');
+function defaultCellForPlace(placeId){
+  const prods=PLAN_PRODS();
+  const inCam=prods.find(c=>(c.cameras||[]).includes(placeId));
+  return inCam||prods[0]||null;
+}
+function selectedCellObj(){
+  const prods=PLAN_PRODS();
+  if(selectedCellId!=null){
+    const found=prods.find(c=>c.id===selectedCellId);
+    if(found)return found;
+  }
+  const pick=defaultCellForPlace(currentPlace||floorStock.active);
+  if(pick)selectedCellId=pick.id;
+  return pick;
+}
+function populateProductSelect(){
+  const sel=$('activeProduct');
+  if(!sel)return;
+  sel.replaceChildren();
+  const islands=PLAN_GROUPS.filter(g=>!g.solo);
+  for(const g of islands){
+    const og=document.createElement('optgroup');
+    og.label=g.id+' · '+g.title;
+    for(const c of g.cells){
+      if(c.kind==='void')continue;
+      og.append(new Option(g.id+' · '+(c.name||'상품'),String(c.id)));
+    }
+    if(og.children.length)sel.append(og);
+  }
+  const soloOg=document.createElement('optgroup');
+  soloOg.label='파렛트 매대';
+  for(const g of PLAN_GROUPS.filter(g=>g.solo)){
+    for(const c of g.cells){
+      if(c.kind==='void')continue;
+      soloOg.append(new Option(g.id+' · '+(c.name||'상품'),String(c.id)));
+    }
+  }
+  if(soloOg.children.length)sel.append(soloOg);
+  const cur=selectedCellObj();
+  if(cur)sel.value=String(cur.id);
+}
+populateProductSelect();
+
+function applyPlanLayoutData(data){
+  if(!data)return;
+  const gMap=data.groups||{},cMap=data.cells||{};
+  for(const g of PLAN_GROUPS){
+    const r=gMap[g.id]||PLAN_ORIG_GROUPS[g.id];
+    Object.assign(g,r);
+    for(const item of [...g.sections,...g.cells]){
+      const f=PLAN_BOUNDS.get(item);
+      Object.assign(item,{x:r.x+r.w*f.u,z:r.z+r.d*f.v,w:r.w*f.w,d:r.d*f.d});
+    }
+    for(const t of g.cells){
+      const src=cMap[String(t.id)]||PLAN_ORIG_CELLS[t.id];
+      t.name=src.name;t.kind=src.kind;
+    }
+  }
+  rebuildPlanCameras();
+  populateProductSelect();
+  renderFloorplan();
+}
+function applyPlaceLabels(labels){
+  if(!labels)return;
+  for(const [k,v] of Object.entries(labels)){
+    const cell=PLAN_LOCS[Number(k)];
+    if(cell&&v){cell.name=v.name;cell.kind=v.kind}
+  }
+  rebuildPlanCameras();
+  populateProductSelect();
+  renderFloorplan();
+}
+async function syncFloorLayout(){
+  try{
+    const r=await fetch('/twin/layout-data',{cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j?.data)applyPlanLayoutData(j.data)}
+  }catch{}
+}
+async function syncFloorStock(){
+  if(document.hidden)return;
+  try{
+    const data=await get('floor-stock','json',4000);
+    if(data&&data.places){
+      floorStock=data;
+      if(selectedCellId==null)selectedCellObj();
+      syncAlertControls(getProductAlertCfg(selectedCellId));
+      renderStock(last);
+    }
+  }catch{}
+}
+async function syncModelInfo(){
+  try{
+    const r=await fetch('/health',{cache:'no-store'});
+    if(r.ok){const h=await r.json();if(h?.model)$('aiModelLabel').textContent=h.model}
+  }catch{}
+}
+
+const KIND_ALIASES={
+  berry:['딸기','딸기 팩'],tomato:['토마토','토마토류 팩','토마토 팩'],
+  cherryTom:['대추방울토마토','방울토마토 팩','방울토마토','대추방울'],
+  cherry:['체리'],blue:['블루베리'],grape:['샤인머스캣','샤인','포도'],
+  apple:['사과'],pear:['배'],mandarin:['감귤','귤'],citrus:['만감류','한라봉','천혜향','레드향'],
+  lemon:['레몬'],lime:['라임'],grapefruit:['자몽'],merogold:['메로골드자몽'],
+  persimmon:['단감','대봉시','감'],dried:['곶감','반건시'],
+  kiwiGold:['골드키위','제주골드키위','해금키위'],kiwi:['키위'],banana:['바나나'],
+  avocado:['아보카도'],imported:['수입과일','망포장 과일','오렌지','망고','파인애플'],
+  baby:['알배추','알배기'],cabbage:['배추','로컬단배추'],greenHead:['양배추'],kohlrabi:['콜라비'],
+  eggplant:['가지','가지 봉지'],chili:['풋고추','고추 봉지(파랑)'],redChili:['홍고추','고추 봉지(빨강)'],
+  spinach:['시금치','잎채소 봉지'],spring:['봄동'],salad:['샐러드'],broccoli:['브로콜리','브로커리'],
+  leek:['대파','깐대파','흙대파'],bell:['파프리카','피망'],mushroom:['참송이','버섯'],
+  oyster:['새송이'],shiitake:['표고버섯','표고'],seaweed:['해초'],cucumber:['가시오이','오이'],
+  lightCuke:['백오이'],zucchini:['애호박'],pumpkin:['단호박'],lotus:['연근'],burdock:['우엉','우엉대'],
+  beet:['비트'],carrot:['당근'],radish:['무','제주무'],potato:['감자'],
+  yam:['고구마','밤고구마','호박고구마'],onion:['양파'],garlic:['마늘','마늘망(추정)']
+};
+function classMatchesCell(clsName,cell){
+  if(!clsName||!cell)return false;
+  const clean=s=>String(s).toLowerCase().replace(/\s+/g,'');
+  const cn=clean(clsName);
+  const aliases=KIND_ALIASES[cell.kind]||[];
+  for(const a of aliases){
+    const ca=clean(a);
+    if(cn===ca||cn.includes(ca)||ca.includes(cn))return true;
+  }
+  const cellName=clean(cell.name||'').replace(/[0-9.]+(kg|g|개|팩|봉)/g,'').replace(/류$/,'');
+  if(cellName.length>=2&&(cn.includes(cellName)||cellName.includes(cn)))return true;
+  return false;
+}
+function getProductAlertCfg(cellId){
+  const pa=floorStock.productAlerts?.[String(cellId)];
+  if(pa)return pa;
+  return {cell:cellId,alertPct:30,enabled:true,sound:true,fullCount:null,updated:0};
+}
+
+const CELL_TINT={
+  berry:'#fde4e8',tomato:'#fee2e2',cherryTom:'#ffe4e6',cherry:'#fce7f3',blue:'#e0e7ff',grape:'#dcfce7',
+  apple:'#fee2e2',pear:'#fef3c7',mandarin:'#ffedd5',citrus:'#ffedd5',persimmon:'#ffedd5',dried:'#fde68a',
+  kiwiGold:'#fef9c3',kiwi:'#ecfccb',banana:'#fef9c3',avocado:'#dcfce7',imported:'#fef3c7',
+  baby:'#ecfccb',cabbage:'#dcfce7',greenHead:'#d1fae5',eggplant:'#ede9fe',spinach:'#dcfce7',spring:'#ecfccb',
+  salad:'#d1fae5',broccoli:'#dcfce7',leek:'#e0f2e9',bell:'#fef3c7',mushroom:'#f3ede4',oyster:'#f3ede4',
+  shiitake:'#ede4d8',seaweed:'#d5ece7',cucumber:'#dcfce7',lightCuke:'#ecfccb',zucchini:'#dcfce7',
+  pumpkin:'#ffedd5',lotus:'#f3ebe0',burdock:'#ede6dc',beet:'#fce7f3',carrot:'#ffedd5',radish:'#f1f5f9',
+  potato:'#f3ead9',yam:'#f5e1e6',onion:'#fef3c7'
+};
+const LEVEL_STYLE={
+  ok:   {stroke:'#047857',fill:'#10b981',badge:'#059669',text:'#ffffff',tagCls:''},
+  warn: {stroke:'#b45309',fill:'#f59e0b',badge:'#d97706',text:'#ffffff',tagCls:'warn'},
+  alert:{stroke:'#b91c1c',fill:'#ef4444',badge:'#dc2626',text:'#ffffff',tagCls:'alert'},
+  off:  {stroke:'#0f766e',fill:'#14b8a6',badge:'#0f766e',text:'#ffffff',tagCls:''},
+  empty:{stroke:'#0284c7',fill:'#38bdf8',badge:'#0369a1',text:'#ffffff',tagCls:'empty'},
+};
+function effectiveCellStock(cell){
+  if(!cell)return {ready:false,remainingPct:null,level:'empty',thresholdPct:30,enabled:true,triggered:false,occupied:0,capacity:null};
+  const cfg=getProductAlertCfg(cell.id);
+  const th=cfg.alertPct,en=Boolean(cfg.enabled);
+  if(testFloorOverride&&cell.id===selectedCellId){
+    return {...testFloorOverride,thresholdPct:th,enabled:en};
+  }
+  const cams=cell.cameras||[];
+  // Gather latest camera capture data covering this product cell
+  const sources=[];
+  const activeCamId=currentPlace||floorStock.active;
+  for(const cid of cams){
+    if(cid===activeCamId&&last?.ready&&last?.stock){
+      sources.push({
+        camId:cid,source:'live',ready:true,
+        remainingPct:last.stock.remainingPct,occupied:last.stock.occupied,capacity:last.stock.capacity,
+        methodLabel:last.stock.methodLabel||'실시간 판독',
+        byClass:last.byClass||{},byClassPct:last.stock.byClassPct||{},byClassCapacity:last.stock.byClassCapacity||{},
+        classPeaks:(floorStock.places?.[cid]?.classPeaks)||{},capturedAt:last.capturedAt
+      });
+    }else if(floorStock.places?.[cid]?.ready){
+      sources.push({camId:cid,...floorStock.places[cid]});
+    }
+  }
+  if(!sources.length){
+    return {ready:false,remainingPct:null,occupied:0,capacity:cfg.fullCount||null,methodLabel:null,capturedAt:null,level:'empty',thresholdPct:th,enabled:en,triggered:false,camId:cams[0]||null};
+  }
+  // Prefer per-class match across covering camera captures
+  let matchedCount=0,matchedCap=0,matchedPeak=0,pctSum=0,pctN=0,hasAnyClassMap=false,usedCam=sources[0].camId,usedAt=sources[0].capturedAt,usedUnit='개';
+  for(const s of sources){
+    const bc=s.byClass||{},bp=s.byClassPct||{},bcap=s.byClassCapacity||{},peaks=s.classPeaks||{};
+    if(Object.keys(bc).length>0)hasAnyClassMap=true;
+    for(const [k,v] of Object.entries(bc)){
+      if(classMatchesCell(k,cell)){
+        matchedCount+=Number(v)||0;usedCam=s.camId;usedAt=s.capturedAt;usedUnit=unit(k);
+        if(typeof bp[k]==='number'){pctSum+=bp[k];pctN++}
+        if(Number(bcap[k])>0)matchedCap+=Number(bcap[k]);
+      }
+    }
+    for(const [k,v] of Object.entries(peaks)){
+      if(classMatchesCell(k,cell))matchedPeak=Math.max(matchedPeak,Number(v)||0);
+    }
+  }
+  let pct=null,occupied=matchedCount,capacity=null,methodLabel='상품별 판독';
+  if(hasAnyClassMap){
+    if(cfg.fullCount&&cfg.fullCount>0){
+      capacity=cfg.fullCount;
+      pct=Math.max(0,Math.min(100,Math.round(matchedCount/capacity*100)));
+      methodLabel='상품 100% 기준';
+    }else if(pctN>0){
+      pct=Math.max(0,Math.min(100,Math.round(pctSum/pctN)));
+      capacity=matchedCap||null;
+      methodLabel='상품별 개별 판독';
+    }else if(matchedCount>0){
+      if(matchedPeak>=Math.max(matchedCount,2)){
+        capacity=Math.max(matchedPeak,matchedCount);
+        pct=Math.max(0,Math.min(100,Math.round(matchedCount/capacity*100)));
+        methodLabel='상품 최대 진열 대비';
+      }else{
+        capacity=matchedCount;pct=100;
+        methodLabel='상품 개별 감지';
+      }
+    }else if(matchedPeak>0){
+      capacity=matchedPeak;pct=0;
+      methodLabel='품절 감지';
+    }
+  }else{
+    // Archived capture without per-class breakdown: show covering area % gracefully
+    const s=sources[0];
+    if(typeof s.remainingPct==='number'){
+      pct=s.remainingPct;occupied=s.occupied||0;capacity=s.capacity||null;
+      methodLabel='매대 구역 기준';
+    }
+  }
+  if(pct===null){
+    return {ready:false,remainingPct:null,occupied:0,capacity:cfg.fullCount||null,methodLabel:null,capturedAt:usedAt,level:'empty',thresholdPct:th,enabled:en,triggered:false,camId:cams[0]||null};
+  }
+  const triggered=en&&pct<=th;
+  const level=!en?'off':triggered?'alert':pct<=Math.min(95,th+10)?'warn':'ok';
+  return {ready:true,remainingPct:pct,occupied,capacity,methodLabel,capturedAt:usedAt,level,thresholdPct:th,enabled:en,triggered,camId:usedCam,unit:usedUnit};
+}
+
+function escSvg(s){return String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function shortText(s,maxCh){const t=String(s||'');return t.length>maxCh?t.slice(0,maxCh-1)+'…':t}
+function wrapCellLabel(name,rw,rh){
+  const t=String(name||'').trim();
+  if(!t)return [];
+  const maxPerLine=rw<50?4:rw<66?5:6;
+  if(t.length<=maxPerLine||rh<28)return [shortText(t,maxPerLine+1)];
+  const wm=t.match(/^(.+?)\s*(\d+(?:\.\d+)?\s*(?:kg|g|개|팩|봉|1\+1).*)$/i);
+  if(wm&&wm[1].trim()){
+    return [shortText(wm[1].trim(),maxPerLine+1),shortText(wm[2].trim(),maxPerLine+2)];
+  }
+  const sp=t.indexOf(' ');
+  if(sp>0&&sp<=maxPerLine&&t.length-sp-1<=maxPerLine+1){
+    return [t.slice(0,sp),shortText(t.slice(sp+1),maxPerLine+1)];
+  }
+  const slash=t.indexOf('/');
+  if(slash>0&&slash<=maxPerLine+1){
+    return [shortText(t.slice(0,slash).trim(),maxPerLine+1),shortText(t.slice(slash+1).trim(),maxPerLine+1)];
+  }
+  const mid=Math.ceil(t.length/2);
+  return [shortText(t.slice(0,mid),maxPerLine+1),shortText(t.slice(mid),maxPerLine+1)];
+}
+
+function updateSideCardOnly(cellId){
+  const prods=PLAN_PRODS();
+  const cell=prods.find(c=>c.id===cellId)||selectedCellObj();
+  if(!cell)return;
+  const st=effectiveCellStock(cell);
+  const hasPct=st.ready&&typeof st.remainingPct==='number';
+  const isAct=cell.id===selectedCellId;
+  const card=$('sideFocusCard');
+  card.className='sideFocus '+(hasPct?st.level:'empty');
+  $('sideFocusId').textContent=(isAct?'📍 ':'')+(cell.name||'상품');
+  $('sideFocusPct').textContent=hasPct?(st.remainingPct+'%'):'대기';
+  const stLabel=hasPct?(st.triggered?'보충 필요!':st.level==='warn'?'보충 주의':'정상 진열')+(st.capturedAt?' · '+st.capturedAt:''):'아직 이 상품의 측정 데이터가 없습니다.';
+  $('sideFocusMeta').textContent=stLabel;
+  $('sideFocusTh').textContent='알림 '+st.thresholdPct+'%';
+  const chips=$('sideFocusChips');
+  chips.replaceChildren();
+  const tags=[cell.group.id+' 매대'];
+  if(st.methodLabel)tags.push(st.methodLabel);
+  if(hasPct&&st.occupied>0)tags.push(st.capacity?`${st.occupied}/${st.capacity}${st.unit||'개'}`:`감지 ${st.occupied}${st.unit||'개'}`);
+  if(cell.cameras?.length)tags.push('카메라 '+cell.cameras[0]);
+  for(const txt of tags){
+    const el=document.createElement('span');el.className='sideChip';el.textContent=txt;chips.append(el);
+  }
+}
+
+function updateSidePanel(focusCellId){
+  updateSideCardOnly(focusCellId);
+  const listEl=$('zoneList');
+  const q=($('prodSearch')?.value||'').trim().toLowerCase();
+  const prods=PLAN_PRODS();
+  let measuredCnt=0,alertCnt=0;
+  const enriched=prods.map(c=>{
+    const st=effectiveCellStock(c);
+    const hasPct=st.ready&&typeof st.remainingPct==='number';
+    if(hasPct)measuredCnt++;
+    if(st.triggered)alertCnt++;
+    return {cell:c,st,hasPct};
+  });
+  const rank=x=>x.st.triggered?0:x.st.level==='warn'?1:x.hasPct?2:3;
+  enriched.sort((a,b)=>rank(a)-rank(b)||a.cell.id-b.cell.id);
+  const filtered=enriched.filter(({cell,st,hasPct})=>{
+    if(prodFilter==='measured'&&!hasPct)return false;
+    if(prodFilter==='alert'&&!st.triggered)return false;
+    if(q&&!(cell.name||'').toLowerCase().includes(q)&&!cell.group.id.toLowerCase().includes(q))return false;
+    return true;
+  });
+  $('measuredSummary').textContent=`${measuredCnt} / ${prods.length} 측정`+(alertCnt?` · 보충 ${alertCnt}`:'');
+  if(!filtered.length){
+    listEl.innerHTML='<div style="padding:14px 8px;text-align:center;font-size:12px;color:#64748b">표시할 상품이 없습니다.</div>';
+    return;
+  }
+  listEl.innerHTML=filtered.map(({cell,st,hasPct})=>{
+    const isAct=cell.id===selectedCellId;
+    const dotCls=hasPct?st.level:'';
+    const pctCls=hasPct?st.level:'';
+    const pctTxt=hasPct?(st.remainingPct+'%'):'대기';
+    return `<button type="button" class="zoneRow${isAct?' active':''}" data-cell="${cell.id}">
+      <i class="zoneDot ${dotCls}"></i>
+      <span class="zoneRowShelf">${escSvg(cell.group.id)}</span>
+      <span class="zoneRowProd">${escSvg(cell.name||'상품')}</span>
+      <span class="zoneRowPct ${pctCls}">${escSvg(pctTxt)}</span>
+    </button>`;
+  }).join('');
+  listEl.querySelectorAll('.zoneRow').forEach(btn=>{
+    const cid=Number(btn.getAttribute('data-cell'));
+    btn.onmouseenter=()=>{hoverCellId=cid;updateSideCardOnly(cid)};
+    btn.onmouseleave=()=>{hoverCellId=null;updateSideCardOnly(selectedCellId)};
+    btn.onclick=()=>selectProduct(cid);
+  });
+}
+
+async function selectProduct(cellId,syncCamera=true){
+  const cell=PLAN_PRODS().find(c=>c.id===cellId);
+  if(!cell)return;
+  selectedCellId=cell.id;
+  userPickedProduct=true;
+  clearTimeout(testAlertTimer);testingAlert=false;testFloorOverride=null;
+  ackedAlert=false;lastAlertSig='';lastRungPct=null;
+  if($('activeProduct'))$('activeProduct').value=String(cell.id);
+  const targetCam=cell.cameras?.[0]||'';
+  if($('camLinkTag')){
+    $('camLinkTag').textContent=targetCam?('연동 카메라 · '+targetCam):'';
+    $('camLinkTag').hidden=!targetCam;
+  }
+  syncAlertControls(getProductAlertCfg(cell.id));
+  renderStock(last);
+  if(syncCamera&&targetCam&&targetCam!==currentPlace&&!switching){
+    await switchCameraPlace(targetCam);
+  }
+}
+
+$('activeProduct').onchange=e=>selectProduct(Number(e.target.value),true);
+$('prodSearch').oninput=()=>updateSidePanel(hoverCellId??selectedCellId);
+document.querySelectorAll('.prodFilt button').forEach(b=>{
+  b.onclick=()=>{
+    prodFilter=b.dataset.pfilt||'all';
+    document.querySelectorAll('.prodFilt button').forEach(x=>x.classList.toggle('active',x===b));
+    updateSidePanel(hoverCellId??selectedCellId);
+  };
+});
+
+function renderFloorplan(){
+  const svg=$('floorSvg');
+  if(!svg)return;
+  const curCell=selectedCellObj();
+  svg.setAttribute('viewBox','-4 -2 728 578');
+
+  const parts=[];
+  parts.push(`<defs>
+    <pattern id="pillarHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#ffffff"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#cfdcd6" stroke-width="2.2"/>
+    </pattern>
+    <filter id="calloutShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0a2621" flood-opacity="0.30"/>
+    </filter>
+  </defs>`);
+
+  // Floor canvas & subtle 50u grid
+  parts.push(`<rect x="-2" y="2" width="724" height="572" rx="10" fill="#f7faf8" stroke="#d2dfda" stroke-width="1.5"/>`);
+  for(let gx=50;gx<720;gx+=50)parts.push(`<line x1="${gx}" y1="4" x2="${gx}" y2="572" stroke="#e4ece8" stroke-width="1" stroke-dasharray="3 4"/>`);
+  for(let gz=50;gz<575;gz+=50)parts.push(`<line x1="0" y1="${gz}" x2="720" y2="${gz}" stroke="#e4ece8" stroke-width="1" stroke-dasharray="3 4"/>`);
+  parts.push(`<rect x="2" y="13" width="533" height="35" rx="5" fill="#e5ece8" stroke="#c4d4cd" stroke-width="1.2"/>`);
+
+  let selectedOverlaySvg='';
+  // Shelves & Per-Product Clickable Cells (NO camera boxes or camera pills!)
+  for(const g of PLAN_GROUPS){
+    if(!g.solo){
+      parts.push(`<rect x="${g.x-2}" y="${g.z-2}" width="${g.w+4}" height="${g.d+4}" rx="7" fill="#8b623f" stroke="#5c3e26" stroke-width="1.6"/>`);
+    }else{
+      parts.push(`<rect x="${g.x-1}" y="${g.z-1}" width="${g.w+2}" height="${g.d+2}" rx="5" fill="#3a474c" stroke="#232d30" stroke-width="1.3"/>`);
+    }
+    for(const cell of g.cells){
+      const isPil=cell.pillar&&cell.kind==='void';
+      const pad=g.solo?2.2:1.6;
+      const rx=cell.x+pad,ry=cell.z+pad,rw=Math.max(4,cell.w-pad*2),rh=Math.max(4,cell.d-pad*2);
+      if(isPil){
+        parts.push(`<g pointer-events="none" aria-hidden="true"><rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="3" fill="url(#pillarHatch)" stroke="#92a8a0" stroke-width="1.5"/><text x="${rx+rw/2}" y="${ry+rh/2+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">기둥</text></g>`);
+        continue;
+      }
+      const st=effectiveCellStock(cell);
+      const hasPct=st.ready&&typeof st.remainingPct==='number';
+      const isSel=curCell&&cell.id===curCell.id;
+      const sty=LEVEL_STYLE[st.level]||LEVEL_STYLE.empty;
+      const baseBg=CELL_TINT[cell.kind]||'#f1f5f4';
+      const cellFill=hasPct?(st.triggered?'#fee2e2':st.level==='warn'?'#fef3c7':'#dcfce7'):baseBg;
+      const cellStroke=hasPct?sty.stroke:'#b2c5be';
+      const titleTxt=`${g.id} · ${cell.name||'상품'} · `+(hasPct?`잔량 ${st.remainingPct}%`:'미측정');
+
+      let cSvg=`<g class="prodCell" data-cell="${cell.id}"><title>${escSvg(titleTxt)}</title>`;
+      cSvg+=`<rect class="cellRect${st.triggered?' zonePulse':''}" x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="2.5" fill="${cellFill}" stroke="${cellStroke}" stroke-width="${hasPct?1.4:1}"/>`;
+      if(hasPct&&rh>=16){
+        // Bottom stock fill bar inside the product cell
+        const barH=3.8,barW=Math.max(2,Math.round((rw-4)*Math.max(0,Math.min(100,st.remainingPct))/100));
+        cSvg+=`<rect pointer-events="none" x="${rx+2}" y="${ry+rh-barH-1.5}" width="${Math.max(2,rw-4)}" height="${barH}" rx="1.9" fill="#00000018"/>`;
+        cSvg+=`<rect pointer-events="none" x="${rx+2}" y="${ry+rh-barH-1.5}" width="${barW}" height="${barH}" rx="1.9" fill="${sty.badge}"/>`;
+      }
+      if(cell.name&&rh>=14&&rw>=26){
+        const availH=hasPct&&rh>=26?rh-16:rh;
+        const lines=wrapCellLabel(cell.name,rw,availH);
+        const fs=rh<20?9.2:rw<52?10.2:11.2;
+        const lh=fs*1.14;
+        const centerY=hasPct&&rh>=26?(ry+(rh-14)/2):(ry+rh/2);
+        const startY=centerY-((lines.length-1)*lh)/2+fs*0.35;
+        lines.forEach((ln,i)=>{
+          cSvg+=`<text pointer-events="none" x="${rx+rw/2}" y="${(startY+i*lh).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#132e29" paint-order="stroke" stroke="#ffffffcc" stroke-width="2" stroke-linejoin="round">${escSvg(ln)}</text>`;
+        });
+      }
+      if(hasPct&&rh>=24&&rw>=34){
+        const pw=Math.min(rw-6,38),ph=12.5;
+        const px=rx+rw/2-pw/2,py=ry+rh-ph-6.2;
+        cSvg+=`<rect pointer-events="none" x="${px}" y="${py}" width="${pw}" height="${ph}" rx="6" fill="${sty.badge}"/>`;
+        cSvg+=`<text pointer-events="none" x="${rx+rw/2}" y="${py+9.2}" text-anchor="middle" font-size="8.8" font-weight="800" fill="#ffffff">${st.remainingPct}%</text>`;
+      }
+      cSvg+=`</g>`;
+      parts.push(cSvg);
+
+      if(isSel){
+        const cx=cell.x+cell.w/2,cy=cell.z+cell.d/2;
+        const cw=148,ch=62;
+        const placeBelow=cy<102;
+        const bx=Math.max(4,Math.min(716-cw,cx-cw/2));
+        const by=placeBelow?Math.min(568-ch,cell.z+cell.d+10):Math.max(4,cell.z-ch-10);
+        const ax=Math.max(bx+18,Math.min(bx+cw-18,cx));
+        const tipY=placeBelow?cell.z+cell.d+2:cell.z-2;
+        const arrow=placeBelow
+          ?`M${ax-8},${by} L${cx},${tipY} L${ax+8},${by} Z`
+          :`M${ax-8},${by+ch} L${cx},${tipY} L${ax+8},${by+ch} Z`;
+        const pctNum=hasPct?`${st.remainingPct}%`:'대기';
+        const subLabel=hasPct?(st.triggered?'보충 필요':'남음'):'측정 대기';
+        const fillW=hasPct?Math.max(5,Math.round((cw-22)*Math.max(0,Math.min(100,st.remainingPct))/100)):0;
+        const prodTitle=shortText(`${g.id} · ${cell.name||'상품'}`,14);
+
+        selectedOverlaySvg=`<g style="pointer-events:none">
+          <rect x="${rx-1.5}" y="${ry-1.5}" width="${rw+3}" height="${rh+3}" rx="4.5" fill="none" stroke="#ffffff" stroke-width="5.5" opacity="0.95"/>
+          <rect class="${st.triggered?'zonePulse':''}" x="${rx-1.5}" y="${ry-1.5}" width="${rw+3}" height="${rh+3}" rx="4.5" fill="none" stroke="${sty.stroke}" stroke-width="3"/>
+          <g filter="url(#calloutShadow)">
+            <path d="${arrow}" fill="${sty.badge}"/>
+            <rect x="${bx}" y="${by}" width="${cw}" height="${ch}" rx="11" fill="${sty.badge}" stroke="#ffffff" stroke-width="2.4"/>
+            <text x="${bx+11}" y="${by+17.5}" font-size="11.5" font-weight="700" fill="#ffffff" opacity="0.95">${escSvg(prodTitle)}</text>
+            <text x="${bx+11}" y="${by+42}" font-size="23" font-weight="900" fill="#ffffff">${escSvg(pctNum)}</text>
+            <text x="${bx+cw-11}" y="${by+40.5}" text-anchor="end" font-size="11.5" font-weight="700" fill="#ffffff" opacity="0.95">${escSvg(subLabel)}</text>
+            <rect x="${bx+11}" y="${by+49}" width="${cw-22}" height="6" rx="3" fill="#ffffff" fill-opacity="0.28"/>
+            ${fillW?`<rect x="${bx+11}" y="${by+49}" width="${fillW}" height="6" rx="3" fill="#ffffff"/>`:''}
+          </g>
+        </g>`;
+      }
+    }
+    if(!g.solo){
+      const hi=g.sections.find(a=>a.row===1).z,lo=g.sections.find(a=>a.row===2).z;
+      parts.push(`<line pointer-events="none" x1="${g.x}" y1="${hi}" x2="${g.x+g.w}" y2="${hi}" stroke="#5c3e26" stroke-width="2.4"/>`);
+      parts.push(`<line pointer-events="none" x1="${g.x}" y1="${lo}" x2="${g.x+g.w}" y2="${lo}" stroke="#5c3e26" stroke-width="2.4"/>`);
+      parts.push(`<line pointer-events="none" x1="${g.x+g.w/2}" y1="${hi}" x2="${g.x+g.w/2}" y2="${lo}" stroke="#5c3e26" stroke-width="2.2"/>`);
+      parts.push(`<rect pointer-events="none" x="${g.x-2}" y="${g.z-24}" width="38" height="20" rx="6" fill="#0b332d"/>`);
+      parts.push(`<text pointer-events="none" x="${g.x+17}" y="${g.z-9.5}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">${escSvg(g.id)}</text>`);
+    }
+  }
+  if(selectedOverlaySvg)parts.push(selectedOverlaySvg);
+  svg.innerHTML=parts.join('');
+
+  svg.querySelectorAll('.prodCell').forEach(el=>{
+    const cid=Number(el.getAttribute('data-cell'));
+    el.onmouseenter=()=>{hoverCellId=cid;updateSideCardOnly(cid)};
+    el.onmouseleave=()=>{hoverCellId=null;updateSideCardOnly(selectedCellId)};
+    el.onclick=()=>selectProduct(cid);
+  });
+  updateSidePanel(hoverCellId??selectedCellId);
+}
+function holdPicture(state){
+   previewGuard=state;
+   if(!state)return;
+   pictureAt=0;
+   $('live').getContext('2d').clearRect(0,0,$('live').width,$('live').height);
+   $('liveWait').hidden=false;
+   $('liveTitle').textContent=state==='body'?'신체 감지 · 화면 보호 중':'신체 검사 대기';
+   $('liveHelp').textContent=state==='body'?'사람이 보이지 않으면 자동으로 다시 표시됩니다.':'검사 결과를 확인하기 전에는 저장하지 않습니다.';
+   $('liveState').textContent='표시 보류';
+}
+async function get(path,type='json',timeout=5000,method='GET'){
+  const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),timeout);
+  try{
+    const r=await fetch('/camera/'+path,{cache:'no-store',signal:ctrl.signal,method});
+    if(!r.ok){
+      if(path==='preview.jpg'){
+        const reason=await r.json().catch(()=>({}));
+        if(reason.privacy)holdPicture(reason.privacy);
+      }
+      throw Error(String(r.status));
+    }
+    return type==='json'?await r.json():{blob:await r.blob(),seq:r.headers.get('X-Capture-Seq')};
+  }finally{clearTimeout(t)}
+}
+async function bitmap(blob){
+  if(window.createImageBitmap)return createImageBitmap(blob);
+  const url=URL.createObjectURL(blob), im=new Image();
+  try{im.src=url; await im.decode();return im}finally{URL.revokeObjectURL(url)}
+}
+const unit=k=>k.endsWith('팩')?'팩':k==='알배추'||k==='알배기'?'포기':k.includes('봉지')?'봉':k==='마늘망(추정)'?'망':'개';
+const caption=k=>k.endsWith(' 팩')?k.slice(0,-2):({'알배기':'알배추','가지 봉지':'가지','고추 봉지(파랑)':'고추 · 파란 라벨','고추 봉지(빨강)':'고추 · 빨간 라벨','주황 라벨 봉지':'주황 라벨 · 품명 미확인','잎채소 봉지':'잎채소','마늘망(추정)':'마늘 추정'}[k]||k);
+const colorFor=k=>({'레몬':'#0763c5','자몽':'#b9203d','메로골드자몽':'#ac4d00','가지 봉지':'#6838ce','알배추':'#008454','고추 봉지(파랑)':'#006acd','고추 봉지(빨강)':'#cd1536','주황 라벨 봉지':'#db6a00','잎채소 봉지':'#53730c','마늘망(추정)':'#77432c','라임':'#006b47','망포장 과일':'#7740cd','알배기':'#008759','콜라비':'#982c83'}[k]||'#364c58');
+function paint(id,image,meta){
+  const cv=$(id),w=image.width,h=image.height;
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');
+  ctx.drawImage(image,0,0,w,h);
+  if(!meta)return;
+  const sx=w/(meta.width||w),sy=h/(meta.height||h);
+  for(const it of meta.items||[]){
+    const [a,b,c,d]=it.box, x=(a+c)*sx/2,y=(b+d)*sy/2;
+    const radius=Math.max(2.5,Math.min(w*.009,Math.min((c-a)*sx,(d-b)*sy)*.18));
+    ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+    ctx.fillStyle=colorFor(it.kind);ctx.fill();
+    ctx.lineWidth=Math.max(1,radius*.3);ctx.strokeStyle='white';ctx.stroke();
+  }
+}
+function updateButton(){ $('now').disabled=!online||taking||Boolean(last?.capturing) }
+function connection(status){
+  online=Boolean(status?.camera?.connected);
+  const fresh=online&&Date.now()-pictureAt<4000;
+  if(!online)pictureAt=0;
+  $('status').className='status'+(!status?' bad':fresh?' good':'');
+  $('cam').textContent='Canon EOS 70D · '+(!status?'서버 확인 중':fresh?'연결됨':online?'영상 대기':'연결 대기');
+  $('liveState').textContent=fresh?(status.fps?status.fps+' FPS':'실시간'):'대기 중';
+  if(!online)previewGuard='';
+  $('liveWait').hidden=fresh;
+  $('liveTitle').textContent=!status?'서버 연결 대기':online?'라이브뷰 시작 중':'카메라 연결 대기';
+  $('liveHelp').textContent=!status?'네트워크 연결을 확인하세요.':online?'':'EOS 70D 전원과 USB 연결을 확인하세요.';
+  if(previewGuard&&online){
+    $('cam').textContent='Canon EOS 70D · 연결됨';
+    holdPicture(previewGuard);
+  }
+  updateButton();
+}
+async function status(){
+  if(checking||document.hidden)return;
+  checking=true;
+  try{connection(await get('status'))}catch{connection(null)}finally{checking=false}
+}
+async function preview(){
+  while(true){
+    if(!online||document.hidden){await pause(350);continue}
+    try{
+      const {blob}=await get('preview.jpg','image',3500);
+      const im=await bitmap(blob);
+      try{if(online){previewGuard='';paint('live',im);pictureAt=Date.now();$('liveWait').hidden=true}}finally{im.close?.()}
+      await pause(420);
+    }catch{if(Date.now()-pictureAt>4000)$('liveWait').hidden=false;await pause(500)}
+  }
+}
+const BASE_TITLE=document.title;
+let alertCfg={place:'',alertPct:30,enabled:true,sound:true,fullCount:null};
+let savingAlert=false,ackedAlert=false,lastAlertSig='',lastRungPct=null,testAlertTimer=null,testingAlert=false,saveNoteTimer=null;
+let audioCtx=null;
+function unlockAudio(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    if(!audioCtx)audioCtx=new AC();
+    if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+    return audioCtx;
+  }catch{return null}
+}
+document.addEventListener('pointerdown',unlockAudio,{passive:true});
+document.addEventListener('keydown',unlockAudio,{passive:true});
+function playChime(){
+  const ctx=unlockAudio();
+  if(!ctx||ctx.state==='suspended')return false;
+  try{
+    const now=ctx.currentTime;
+    const notes=[[783.99,0,0.16],[1046.5,0.18,0.22],[783.99,0.46,0.16],[1046.5,0.64,0.28]];
+    for(const [freq,off,dur] of notes){
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(freq,now+off);
+      gain.gain.setValueAtTime(0.0001,now+off);
+      gain.gain.exponentialRampToValueAtTime(0.18,now+off+0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001,now+off+dur);
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.start(now+off);osc.stop(now+off+dur+0.02);
+    }
+    return true;
+  }catch{return false}
+}
+function showAlertNote(txt){
+  clearTimeout(saveNoteTimer);
+  $('alertSaveNote').textContent=txt||'';
+  if(txt)saveNoteTimer=setTimeout(()=>{$('alertSaveNote').textContent=''},2400);
+}
+function syncAlertControls(cfg){
+  if(!cfg||savingAlert)return;
+  alertCfg={...alertCfg,...cfg};
+  const sel=$('alertPct');
+  const val=String(alertCfg.alertPct);
+  if(![...sel.options].some(o=>o.value===val))sel.add(new Option(val+'% 이하',val));
+  sel.value=val;
+  $('alertToggle').setAttribute('aria-pressed',String(Boolean(alertCfg.enabled)));
+  $('alertToggleTxt').textContent=alertCfg.enabled?'알림 켜짐':'알림 꺼짐';
+  $('soundToggle').setAttribute('aria-pressed',String(Boolean(alertCfg.sound)));
+  $('soundToggleTxt').textContent=alertCfg.sound?'소리 켜짐':'소리 꺼짐';
+  const pos=Math.max(5,Math.min(95,alertCfg.alertPct));
+  $('meterMark').style.left=pos+'%';
+  $('meterMarkLabel').textContent='알림 '+alertCfg.alertPct+'%';
+  $('meterMarkLabel').style.transform=pos<=15?'translateX(-15%)':pos>=85?'translateX(-85%)':'translateX(-50%)';
+  $('resetCalBtn').hidden=!alertCfg.fullCount;
+  $('calibrateBtn').textContent=alertCfg.fullCount?'100% 기준 재등록 ('+alertCfg.fullCount+')':'현재 100% 기준 등록';
+}
+function renderStock(m){
+  const card=$('stockCard');
+  if(testingAlert)return;
+  const cell=selectedCellObj();
+  const st=effectiveCellStock(cell);
+  const pName=cell?(cell.name||'상품'):'상품';
+  const pTitle=cell?`${cell.group.id} · ${pName} 진열 잔량`:'상품 진열 잔량';
+  $('stockTitle').textContent=pTitle;
+  const pct=st.ready&&typeof st.remainingPct==='number'?st.remainingPct:null;
+  $('calibrateBtn').disabled=!(st.ready&&Number(st.occupied)>0);
+  if(pct===null){
+    $('pct').textContent='—';
+    $('meterFill').style.width='0%';
+    $('methodBadge').hidden=true;
+    card.className='result'+(st.enabled?'':' off');
+    $('alertBanner').hidden=true;
+    document.title=BASE_TITLE;
+    $('groups').replaceChildren();
+    if(m?.byClass){
+      const byClassPct=m.stock?.byClassPct||{};
+      for(const [name,count] of Object.entries(m.byClass)){
+        const el=document.createElement('span'),dot=document.createElement('i');
+        dot.style.background=colorFor(name);dot.style.boxShadow='0 0 0 1.4px #ffffffcf';
+        const clsPct=byClassPct[name];
+        const txt=typeof clsPct==='number'?caption(name)+' '+clsPct+'% ('+count+unit(name)+')':caption(name)+' '+count+unit(name);
+        el.append(dot,document.createTextNode(txt));$('groups').append(el);
+      }
+    }
+    renderFloorplan();
+    return;
+  }
+  $('pct').textContent=String(pct);
+  $('meterFill').style.width=Math.max(0,Math.min(100,pct))+'%';
+  const capText=st.capacity?(st.occupied+'/'+st.capacity+(st.unit||'')):(st.occupied>0?st.occupied+(st.unit||'개'):'');
+  $('methodBadge').textContent=(st.methodLabel||'상품별 판독')+(capText?' · '+capText:'');
+  $('methodBadge').hidden=false;
+  const threshold=st.thresholdPct;
+  const enabled=Boolean(st.enabled);
+  const triggered=enabled&&pct<=threshold;
+  const warn=enabled&&!triggered&&pct<=Math.min(95,threshold+10);
+  card.className='result'+(!enabled?' off':triggered?' alert':warn?' warn':'');
+  if(!m?.ready){
+    $('details').textContent=(!enabled?'알림 꺼짐':triggered?'보충 알림':warn?'보충 주의':'정상 진열')+' · '+pName+' 잔량 '+pct+'% (기준 '+threshold+'% 이하 시 알림)';
+  }
+  if(!triggered){
+    ackedAlert=false;lastRungPct=null;lastAlertSig='';
+    $('alertBanner').hidden=true;
+    document.title=BASE_TITLE;
+  }else{
+    const sig=(cell?.id??0)+':'+(m?.seq||0)+':'+threshold;
+    const droppedMore=lastRungPct!==null&&pct<=lastRungPct-5;
+    if(droppedMore)ackedAlert=false;
+    let audioHint='';
+    if(!ackedAlert&&alertCfg.sound&&(sig!==lastAlertSig||droppedMore)){
+      lastAlertSig=sig;lastRungPct=pct;
+      if(!playChime())audioHint=' · 소리 재생은 화면 클릭 후 활성화';
+    }
+    $('alertText').textContent=(ackedAlert?'확인됨 · ':'보충 알림 · ')+pName+' 잔량 '+pct+'% (설정 기준 '+threshold+'% 이하)'+audioHint;
+    $('ackAlertBtn').hidden=ackedAlert;
+    $('alertBanner').hidden=false;
+    document.title=(ackedAlert?'':'🔔 ')+'['+pName+' '+pct+'% 보충필요] '+BASE_TITLE;
+  }
+  $('groups').replaceChildren();
+  const byClass=m?.byClass||{};
+  const byClassPct=m?.stock?.byClassPct||{};
+  for(const [name,count] of Object.entries(byClass)){
+    const el=document.createElement('span'),dot=document.createElement('i');
+    dot.style.background=colorFor(name);dot.style.boxShadow='0 0 0 1.4px #ffffffcf';
+    const clsPct=byClassPct[name];
+    const txt=typeof clsPct==='number'?caption(name)+' '+clsPct+'% ('+count+unit(name)+')':caption(name)+' '+count+unit(name);
+    el.append(dot,document.createTextNode(txt));$('groups').append(el);
+  }
+  renderFloorplan();
+}
+async function saveAlert(patch,noteText='저장됨'){
+  const cell=selectedCellObj();
+  if(!cell)return;
+  savingAlert=true;
+  try{
+    const body={cell:cell.id,...patch};
+    if(body.calibrateCurrent){
+      delete body.calibrateCurrent;
+      const st=effectiveCellStock(cell);
+      if(!st.ready||!(st.occupied>0))throw Error('이 상품이 감지된 상태에서만 100% 기준을 등록할 수 있습니다.');
+      body.fullCount=st.occupied;
+    }
+    const res=await fetch('/camera/product-alerts',{method:'POST',headers:{'Content-Type':'application/json','X-MEDE-Action':'edit'},body:JSON.stringify(body)});
+    const out=await res.json();
+    if(!res.ok)throw Error(out.error||'설정을 저장하지 못했습니다.');
+    savingAlert=false;
+    if(out.productAlerts)floorStock.productAlerts=out.productAlerts;
+    syncAlertControls(out.alertSettings);
+    renderStock(last);
+    showAlertNote(noteText);
+  }catch(err){
+    savingAlert=false;
+    showAlertNote(err.message||'저장 실패');
+  }
+}
+$('alertPct').onchange=e=>{
+  clearTimeout(testAlertTimer);testingAlert=false;testFloorOverride=null;
+  const v=Number(e.target.value);
+  alertCfg.alertPct=v;ackedAlert=false;lastAlertSig='';
+  if(selectedCellId!=null){
+    floorStock.productAlerts=floorStock.productAlerts||{};
+    floorStock.productAlerts[String(selectedCellId)]={...getProductAlertCfg(selectedCellId),alertPct:v};
+  }
+  syncAlertControls(alertCfg);
+  renderStock(last);
+  saveAlert({alertPct:v},'알림 기준 '+v+'% 저장됨');
+};
+$('alertToggle').onclick=()=>{
+  clearTimeout(testAlertTimer);testingAlert=false;testFloorOverride=null;
+  const next=!alertCfg.enabled;
+  alertCfg.enabled=next;ackedAlert=false;lastAlertSig='';
+  if(selectedCellId!=null){
+    floorStock.productAlerts=floorStock.productAlerts||{};
+    floorStock.productAlerts[String(selectedCellId)]={...getProductAlertCfg(selectedCellId),enabled:next};
+  }
+  syncAlertControls(alertCfg);renderStock(last);
+  saveAlert({enabled:next},next?'알림 켜짐':'알림 꺼짐');
+};
+$('soundToggle').onclick=()=>{
+  const next=!alertCfg.sound;
+  alertCfg.sound=next;
+  if(next)unlockAudio();
+  if(selectedCellId!=null){
+    floorStock.productAlerts=floorStock.productAlerts||{};
+    floorStock.productAlerts[String(selectedCellId)]={...getProductAlertCfg(selectedCellId),sound:next};
+  }
+  syncAlertControls(alertCfg);
+  saveAlert({sound:next},next?'알림음 켜짐':'알림음 꺼짐');
+};
+$('testAlertBtn').onclick=()=>{
+  clearTimeout(testAlertTimer);
+  testingAlert=true;
+  const cell=selectedCellObj();
+  const pName=cell?(cell.name||'상품'):'상품';
+  const samplePct=Math.max(5,alertCfg.alertPct-5);
+  testFloorOverride={ready:true,remainingPct:samplePct,level:'alert',triggered:true,thresholdPct:alertCfg.alertPct,occupied:0,capacity:null,methodLabel:'알림 테스트'};
+  renderFloorplan();
+  $('stockCard').className='result alert';
+  $('meterFill').style.width=samplePct+'%';
+  $('pct').textContent=String(samplePct);
+  $('alertText').textContent='테스트 알림 · '+pName+' 잔량 '+samplePct+'% (설정 기준 '+alertCfg.alertPct+'% 이하 도달 시 울림)';
+  $('ackAlertBtn').hidden=false;
+  $('alertBanner').hidden=false;
+  if(alertCfg.sound)playChime();
+  document.title='🔔 ['+pName+' 알림 테스트] '+BASE_TITLE;
+  testAlertTimer=setTimeout(()=>{testingAlert=false;testFloorOverride=null;renderStock(last)},4200);
+};
+$('ackAlertBtn').onclick=()=>{
+  if(testingAlert){clearTimeout(testAlertTimer);testingAlert=false;testFloorOverride=null;renderStock(last);return}
+  ackedAlert=true;renderStock(last);
+};
+$('calibrateBtn').onclick=()=>saveAlert({calibrateCurrent:true},'이 상품의 현재 진열을 100% 기준으로 등록했습니다.');
+$('resetCalBtn').onclick=()=>saveAlert({resetBaseline:true},'자동 판독 모드로 복원했습니다.');
+
+function clearShot(reason){
+  const canvas=$('shot');canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  last=null;
+  $('shotWait').hidden=false;$('stamp').hidden=true;
+  $('groups').replaceChildren();
+  renderStock(null);
+  $('shotTitle').textContent=reason||'첫 촬영 대기 중';
+  $('shotHelp').textContent=online?'촬영과 분석이 끝나면 사진이 표시됩니다.':'카메라가 연결되면 자동으로 촬영합니다.';
+  $('details').textContent='촬영한 사진에서 상품별 진열 잔량(%)을 판독합니다.';
+}
+function applyPlace(id){
+  if(!id||switching)return;
+  const changed=currentPlace&&id!==currentPlace;
+  if(changed){
+    clearShot('새 위치 분석 대기');
+    $('shot').getContext('2d').clearRect(0,0,$('shot').width,$('shot').height);
+    $('live').getContext('2d').clearRect(0,0,$('live').width,$('live').height);
+    pictureAt=0;message='';
+  }
+  currentPlace=id;
+  if(!userPickedProduct){
+    const pick=defaultCellForPlace(id);
+    if(pick){
+      selectedCellId=pick.id;
+      if($('activeProduct'))$('activeProduct').value=String(pick.id);
+    }
+  }
+  const cur=selectedCellObj();
+  const camTag=cur?.cameras?.[0]||id;
+  if($('camLinkTag')){
+    $('camLinkTag').textContent=camTag?('연동 카메라 · '+camTag):'';
+    $('camLinkTag').hidden=!camTag;
+  }
+  syncAlertControls(getProductAlertCfg(selectedCellId));
+  renderStock(last);
+}
+async function switchCameraPlace(active){
+  if(!active||active===currentPlace||switching)return;
+  switching=true;$('placeNotice').textContent='카메라 위치 연동 중';
+  try{
+    const res=await fetch('/camera/places',{method:'POST',headers:{'Content-Type':'application/json','X-MEDE-Action':'edit'},body:JSON.stringify({active,current:currentPlace})});
+    const cfg=await res.json();if(!res.ok)throw Error(cfg.error||'연동 위치를 변경하지 못했습니다.');
+    switching=false;
+    applyPlace(cfg.active);
+    $('placeNotice').textContent='';poll();syncFloorStock();
+  }catch(err){$('placeNotice').textContent=err.message}
+  finally{switching=false}
+}
+async function syncPlace(){
+  try{
+    const cfg=await get('places');
+    if(cfg.labels)applyPlaceLabels(cfg.labels);
+    applyPlace(cfg.active);
+  }catch{$('placeNotice').textContent='위치 확인 중';setTimeout(syncPlace,4000)}
+}
+syncPlace();
+async function present(m){
+  if(switching)return;
+  if(m.location&&!currentPlace)applyPlace(m.location);
+
+  const hold=m.privacy;
+  const pausing=hold==='body';
+  const reason=pausing?'신체 감지 · 저장 건너뜀':'신체 검사 대기 · 저장 보류';
+  const badge=$('privacyBadge');
+  badge.className='privacy'+(hold?(pausing?' hold':' error'):'');
+  badge.textContent=hold?(pausing?'사진 저장 안 함':'검사 대기'):'저장 전 신체 검사';
+  if(m.trialUntil){
+    badge.className='privacy hold';
+    const end=new Date(m.trialUntil*1000).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'});
+    badge.textContent='신체 감지 꺼짐 · '+end+'까지 · 저장 안 함';
+  }
+  $('timer').textContent=!online?'1분마다 자동 촬영':m.capturing||taking?'분석 중':m.error?'재시도까지 '+m.nextCaptureInSec+'초':m.ready?'다음 촬영까지 '+m.nextCaptureInSec+'초':'첫 촬영 준비 중';
+  if(hold&&online&&!m.capturing&&!taking)$('timer').textContent=m.nextCaptureInSec+'초 후 재확인';
+  if(hold&&!m.ready){
+      clearShot(reason);
+      $('shotHelp').textContent=pausing?'신체가 없는 사진만 저장합니다.':'신체 검사가 끝날 때까지 기다립니다.';
+      $('details').textContent='잔량 갱신 대기';
+      return;
+  }
+  if(!m.ready){clearShot(m.error&&online?'촬영 재시도 중':m.capturing?'상품 분석 중':'');return}
+  if(last?.seq!==m.seq||last?.profile!==m.profile||last?.reanalyzedAt!==m.reanalyzedAt){
+    const {blob,seq}=await get('latest-capture.jpg?seq='+m.seq,'image',8000);
+    if(m.location&&m.location!==currentPlace)return;
+    if(String(m.seq)!==seq)throw Error('사진 변경');
+    const im=await bitmap(blob);
+    try{paint('shot',im,m)}finally{im.close?.()}
+    $('shotWait').hidden=true;$('stamp').hidden=false;
+  }
+  last=m;
+  renderStock(m);
+  $('stamp').textContent=m.capturedAt+' 촬영'+(m.memoryTest?' · 테스트 · 저장 안 함':m.savedToDisk?'':' · 파일 저장 실패');
+  if(m.archiveError){$('details').textContent='감지내역 기록 확인 필요';return;}
+  if(hold){
+      $('details').textContent=reason+' · 이전 잔량 유지';
+      return;
+  }
+  const stale=!online||m.ageSec>75||m.error;
+  const pctText=m.stock?m.stock.remainingPct+'%':'—';
+  const alertTxt=m.alert?.message||('현재 진열 잔량 '+pctText);
+  $('details').textContent=stale?((m.reanalyzedAt?'이전 사진 재분석 · ':'이전 사진 기준 · ')+m.capturedAt+' · '+alertTxt):alertTxt;
+}
+async function poll(){
+  if(polling||document.hidden)return;
+  polling=true;
+  try{
+    await present(await get('latest-result'));
+    if(message){$('details').textContent=message;message=''}
+  }catch{
+    $('timer').textContent='다시 연결 중';
+    $('details').textContent=last?'이전 사진 기준 · 갱신 중':'촬영 결과를 다시 확인하고 있습니다.';
+  }finally{polling=false;updateButton()}
+}
+$('now').onclick=async()=>{
+  taking=true; updateButton(); $('timer').textContent='분석 중';
+  try{const r=await get('capture-now','json',70000,'POST');if(r.privacy)message=r.privacy==='body'?'신체 감지 · 사진을 저장하지 않았습니다.':'신체 검사 대기 · 사진을 저장하지 않았습니다.';else if(r.error)message='사진을 분석하지 못했습니다. 다시 시도합니다.'}
+  catch{message='촬영에 실패했습니다. 연결을 확인하세요.'}
+  finally{taking=false;poll();updateButton()}
+};
+function refresh(){status();poll();syncFloorStock();syncFloorLayout();syncModelInfo()}
+document.addEventListener('visibilitychange',refresh);
+window.addEventListener('pageshow',refresh);
+renderFloorplan();refresh();preview();
+// Demo ribbon scenario controls
+(function initDemoRibbon(){
+  const btnNorm=$('demoNormalBtn'), btnAlert=$('demoAlertBtn'), btnBody=$('demoBodyBtn'), btnReset=$('demoResetBtn');
+  function findNapaCellId(){
+    const c=PLAN_PRODS().find(x=>x.name==='알배기');
+    return c?c.id:selectedCellId;
+  }
+  async function syncNow(pickNapa=false){
+    if(pickNapa){
+      if(currentPlace!=='B2-2')applyPlace('B2-2');
+      const id=findNapaCellId();
+      if(id!=null)await selectProduct(id,false);
+    }
+    btnBody.classList.toggle('active', window.MEDE_DEMO.getPrivacy()==='body');
+    await Promise.all([status(), syncFloorStock(), poll()]);
+  }
+  btnNorm.onclick=async()=>{
+    window.MEDE_DEMO.setNormalFrame();
+    btnNorm.classList.add('active');btnAlert.classList.remove('active');btnBody.classList.remove('active');
+    ackedAlert=false;lastAlertSig='';lastRungPct=null;
+    await syncNow(true);
+  };
+  btnAlert.onclick=async()=>{
+    window.MEDE_DEMO.setLowStockFrame();
+    btnNorm.classList.remove('active');btnAlert.classList.add('active');btnBody.classList.remove('active');
+    ackedAlert=false;lastAlertSig='';lastRungPct=null;
+    await syncNow(true);
+  };
+  btnBody.onclick=async()=>{
+    const next=window.MEDE_DEMO.getPrivacy()==='body'?'':'body';
+    window.MEDE_DEMO.setPrivacy(next);
+    if(next==='body')holdPicture('body');
+    else { previewGuard=''; }
+    btnBody.classList.toggle('active', next==='body');
+    await syncNow(false);
+  };
+  btnReset.onclick=()=>window.MEDE_DEMO.resetAll();
+})();
+setInterval(status,2000);setInterval(poll,1000);setInterval(syncFloorStock,5000);setInterval(syncFloorLayout,30000);
+</script>
+</body></html>

@@ -218,9 +218,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         3D 매장 레이아웃·카메라 화각 시각화를 하나의 웹 인터페이스로 통합한 MEDE AI 스마트 매장 모니터링 시연 페이지입니다.
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="./demos/shelf-monitor-preview.html">실시간 매대 UI 시연 열기 →</a>
-        <a class="btn ghost" href="./demos/produce-check.html">실제 YOLO26s 추론 결과 보기</a>
-        <a class="btn ghost" href="./twin/index.html">3D 매장 레이아웃 열기</a>
+        <a class="btn primary" href="./server/index.html">실시간 매대 서버 UI 시연 →</a>
+        <a class="btn ghost" href="./twin/index.html">3D 매장 레이아웃 (/twin)</a>
+        <a class="btn ghost" href="./train/index.html">YOLO 학습 스튜디오 (/train)</a>
+        <a class="btn ghost" href="./demos/produce-check.html">실제 추론 결과 검사기</a>
       </div>
     </div>
     <div class="hero-stats">
@@ -249,15 +250,39 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     <h2>1. 브라우저에서 바로 체험하는 HTML 시연</h2>
     <p class="sec-sub">별도 GPU 서버나 카메라 연결 없이, GitHub Pages 또는 로컬 브라우저에서 클릭만으로 모든 핵심 화면을 확인할 수 있습니다.</p>
     <div class="cards">
-      <a class="card" href="./demos/shelf-monitor-preview.html">
+      <a class="card" href="./server/index.html">
         <div class="thumb">
-          <img src="./twin/img/fruit0.jpg" alt="매대 실시간 모니터링 UI 시연">
-          <span class="pill">대표 화면 · 3단계 UI</span>
+          <img src="./twin/img/p5.jpg" alt="실시간 매대 모니터링 서버 UI 시연">
+          <span class="pill">실제 서버 UI · 1:1 시연</span>
         </div>
         <div class="card-body">
-          <h3>매대 모니터링 UI 시연 (라이브뷰 · 1분 캡처 · 추론 갯수)</h3>
-          <p>실제 휴대폰·태블릿에서 접속하는 <code>192.168.0.2</code> 메인 화면 구성을 그대로 재현했습니다. 샘플 매대 전환, 1분 자동 캡처 타이머, 즉시 캡처·추론 오버레이를 체험할 수 있습니다.</p>
-          <div class="card-foot"><span>인터랙티브 시연 열기</span><span>→</span></div>
+          <h3>실시간 매대 모니터링 서버 UI (<code>/</code>)</h3>
+          <p>실제 운영 서버(<code>192.168.0.2</code> / Tailscale)와 1:1 동일한 화면입니다. <strong>67종 상품별 진열 잔량(%) 평면도</strong>·검색/필터, 라이브뷰+촬영 사진, 보충 알림 기준 설정·알림음 테스트, <strong>Body Guard 신체 감지 차단</strong>, 기존 감지내역 모달까지 직접 체험할 수 있습니다.</p>
+          <div class="card-foot"><span>매대 서버 UI 시연 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./twin/index.html">
+        <div class="thumb">
+          <img src="./twin/plan.png" alt="3D 매장 배치 및 카메라 화각 뷰어">
+          <span class="pill">실제 서버 UI · 3D / 2D</span>
+        </div>
+        <div class="card-body">
+          <h3>3D 매장 레이아웃 &amp; 천장 카메라 17대 (<code>/twin/</code>)</h3>
+          <p>연결형 6곳·파렛트형 12곳·<strong>흰색 기둥 4곳(클릭 차단)</strong> 매대 배치, 상품 팝업(<strong>상품명·이미지·매대 모형 선택 및 로컬 저장</strong>), 천장(+2.0m) 카메라 17대 화각 및 카메라 클릭 실시간 스캔 팝업을 체험할 수 있습니다.</p>
+          <div class="card-foot"><span>3D 매장 배치 열기</span><span>→</span></div>
+        </div>
+      </a>
+
+      <a class="card" href="./train/index.html">
+        <div class="thumb">
+          <img src="./twin/img/fruit0.jpg" alt="YOLO 학습 스튜디오 서버 UI 시연">
+          <span class="pill">실제 서버 UI · GPU 학습</span>
+        </div>
+        <div class="card-body">
+          <h3>YOLO 학습 스튜디오 서버 UI (<code>/train</code>)</h3>
+          <p>실제 <code>/train</code> 웹 스튜디오를 브라우저에서 시연합니다. 사진 위 <strong>마우스 드래그 박스 라벨링</strong>, 자동 박스 따기, <strong>51종/7종/YOLOE 3종 모델 전환</strong>, 로컬 사진 업로드, RTX 4060 GPU 학습 진행을 체험할 수 있습니다.</p>
+          <div class="card-foot"><span>학습 스튜디오 시연 열기</span><span>→</span></div>
         </div>
       </a>
 
@@ -270,18 +295,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <h3>실제 농산물 YOLO26s 추론 결과 검사기</h3>
           <p>RTX 4060에서 커스텀 학습한 <code>YOLO26s (mede-produce-03)</code> 실제 추론 결과 4건을 내장했습니다. 알배기·콜라비·레몬·자몽·라임·메로골드자몽 품목별 마커를 켜고 끌 수 있습니다.</p>
           <div class="card-foot"><span>추론 검사기 열기</span><span>→</span></div>
-        </div>
-      </a>
-
-      <a class="card" href="./twin/index.html">
-        <div class="thumb">
-          <img src="./twin/plan.png" alt="3D 매장 배치 및 카메라 화각 뷰어">
-          <span class="pill">Three.js 3D / 2D</span>
-        </div>
-        <div class="card-body">
-          <h3>3D 매장 레이아웃 &amp; 천장 카메라 17대 시야각</h3>
-          <p>연결형 6곳·파렛트형 12곳·<strong>흰색 기둥 4곳(클릭 차단)</strong> 매대 배치, 상품 팝업(<strong>상품명·이미지·매대 모형 선택</strong>), 천장(+2.0m) 카메라 17대 화각을 3D/2D로 전환하며 점검할 수 있습니다.</p>
-          <div class="card-foot"><span>3D 매장 배치 열기</span><span>→</span></div>
         </div>
       </a>
 
@@ -415,7 +428,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>5</td>
+              <td>6</td>
               <td><strong>Custom YOLO26s — <code>baglabels</code></strong></td>
               <td><span class="tag live">실운영 · 봉지 라벨</span></td>
               <td><code>models/baglabels/labels.pt</code><br>19.36 MB</td>
@@ -423,7 +436,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned + OpenCV SIFT</td>
             </tr>
             <tr>
-              <td>6</td>
+              <td>7</td>
               <td><strong>Custom YOLO26s — <code>mixed01/mixed</code></strong></td>
               <td><span class="tag live">실운영 · 혼합 매대</span></td>
               <td><code>models/mixed01/mixed.pt</code><br>19.39 MB</td>
@@ -431,7 +444,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>7</td>
+              <td>8</td>
               <td><strong>Custom YOLO26s — <code>mixed01/side</code></strong></td>
               <td><span class="tag live">실운영 · 측면 매대</span></td>
               <td><code>models/mixed01/side.pt</code><br>19.37 MB</td>
@@ -439,7 +452,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>8</td>
+              <td>9</td>
               <td><strong>Custom YOLO26s — <code>body_guard_01</code></strong></td>
               <td><span class="tag guard">실운영 · 프라이버시</span></td>
               <td><code>body_guard_01/.../best.pt</code><br>19.37 MB</td>
@@ -447,7 +460,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>9</td>
+              <td>10</td>
               <td><strong>Grounding DINO Tiny (ONNX)</strong></td>
               <td><span class="tag onnx">ONNX 스택 · 검출</span></td>
               <td><code>grounding-dino-tiny.onnx</code> (685.46 MB, Release)<br>+ <code>vocab.txt</code> (BERT WordPiece, 0.22 MB)</td>
@@ -455,7 +468,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>ONNX Runtime GPU 1.23.2<br>(Apache-2.0)</td>
             </tr>
             <tr>
-              <td>10</td>
+              <td>11</td>
               <td><strong>FastSAM-s (ONNX)</strong></td>
               <td><span class="tag onnx">ONNX 스택 · 분할</span></td>
               <td><code>FastSAM-s.onnx</code><br>45.06 MB (Release)</td>
@@ -463,7 +476,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>ONNX Runtime GPU 1.23.2<br>(GPL-3.0 / AGPL-3.0 메타데이터)</td>
             </tr>
             <tr>
-              <td>11</td>
+              <td>12</td>
               <td><strong>Pilot YOLO26s — <code>pilot_veg_01</code></strong></td>
               <td><span class="tag pilot">파일럿 1차</span></td>
               <td><code>pilot_veg_01_best.pt</code><br>19.38 MB</td>
@@ -471,7 +484,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>12</td>
+              <td>13</td>
               <td><strong>Pilot YOLO26s — <code>pilot_citrus_01</code></strong></td>
               <td><span class="tag pilot">파일럿 2차</span></td>
               <td><code>pilot_citrus_01_best.pt</code><br>19.40 MB</td>
@@ -479,7 +492,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
               <td>Ultralytics YOLO26s Fine-tuned</td>
             </tr>
             <tr>
-              <td>13</td>
+              <td>14</td>
               <td><strong>Google Antigravity (Gemini)</strong></td>
               <td><span class="tag agent">AI 개발 에이전트</span></td>
               <td>개발·구축 어시스턴트</td>

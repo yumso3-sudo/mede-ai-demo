@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ko">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>매장 배치 · MEDE 매장레이아웃</title><link rel="stylesheet" href="./style.css">
-<link rel="stylesheet" href="./layout-39cccde089.css"></head><body>
+<title>매장 배치 · MEDE 매장레이아웃 (서버 UI 시연)</title><link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./layout-39cccde089.css"><link rel="stylesheet" href="./archive-v1.css"><script src="../demo-backend.js"></script><script defer src="./archive-v2.js"></script></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><defs>
 <symbol id="grow" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
 <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
@@ -21,7 +21,7 @@
 <symbol id="arrowR" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="pallet" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M4 10H20M2 20H22M10 7h4M10 13h4"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M12 22s8-8 8-13a8 8 0 1 0-16 0c0 5 8 13 8 13Z"/><circle cx="12" cy="9" r="2.9"/></symbol><symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M4 16l4 4"/></symbol></defs></svg>
-<header><div class="head"><div class="menu"><div class="brand"><svg width="27" height="25" viewBox="0 0 28 25" fill="none" stroke="#78dfb6" stroke-width="2.5" stroke-linecap="round"><path d="M2 20V4h24v16M2 12h24M2 20h24M9 7v3m10 5v3"/></svg>MEDE</div><nav aria-label="화면 선택"><a href="../index.html">매대</a><a href="./index.html" aria-current="page">매장레이아웃</a></nav></div>
+<header><div class="head"><div class="menu"><div class="brand"><svg width="27" height="25" viewBox="0 0 28 25" fill="none" stroke="#78dfb6" stroke-width="2.5" stroke-linecap="round"><path d="M2 20V4h24v16M2 12h24M2 20h24M9 7v3m10 5v3"/></svg>MEDE</div><nav aria-label="화면 선택"><a href="../server/index.html">매대</a><a href="./index.html" aria-current="page">매장레이아웃</a><a href="../train/index.html">학습 스튜디오</a><a href="../index.html">데모 포털</a></nav></div>
 <button class="status" title="실제 카메라 라이브뷰와 수량 열기" id="status"><i></i><span id="cam">정적 데모 모드 · GitHub Pages</span></button>
 </div></header>
 <main id="shop">
@@ -51,7 +51,7 @@
 <div class="about"><span id="structure"></span><button id="isolate"><svg><use href="#focus"/></svg><span>자세히</span></button></div>
 <div id="camChips"></div><div id="shelfGrid"></div>
 <div id="choice" aria-live="polite"></div>
-<div class="placeHistory" style="display:none"><button type="button" class="arcLink" id="placeHistoryBtn" data-archive=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/></svg>기존 감지내역</button></div>
+<div class="placeHistory"><button type="button" class="arcLink" id="placeHistoryBtn" data-archive=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/></svg>기존 감지내역</button></div>
 </aside><aside id="editor" hidden aria-label="평면도 편집"></aside></div>
 <div class="under"><div><i class="key linked"></i>연결형 6곳<i class="key single"></i>파렛트형 12곳<i class="key pillar"></i><span id="blankCount">흰색 기둥 4곳</span><i class="key cam"></i>천장 카메라 17대 (+2m)</div><span>로케.png 기준 · 천장 설치(매대 위 +2.0m)</span></div>
 <dialog id="sourceDialog"><div class="refHead"><h2>원본 도면 · 로케.png</h2><button aria-label="원본 도면 닫기"><svg><use href="#x"/></svg></button></div>

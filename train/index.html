@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDE · YOLO 학습 스튜디오 (서버 UI 시연)</title>
+<script src="../demo-backend.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f2;color:#173236;font:14px/1.45 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103034;color:#fff;padding:10px 0}
+.head{width:min(1440px,96%);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:800 18px Arial;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.brand span{font:600 13px "Malgun Gothic";color:#bfe6db;border-left:1px solid #3f6669;padding-left:10px}
+.head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:7px;background:#1b454a;border:1px solid #2e666c;border-radius:999px;padding:5px 12px;font-size:12.5px;color:#d8f6ec}
+.nav-btn{display:inline-flex;align-items:center;gap:6px;background:#006f58;color:#fff;text-decoration:none;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:700}
+.nav-btn:hover{background:#00856a}
+
+.layout{width:min(1440px,96%);margin:14px auto 24px;display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:14px;align-items:start}
+.card{background:#fff;border:1px solid #d9e4e2;border-radius:14px;padding:14px;display:grid;gap:10px}
+.card h2{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sub{font-size:12px;color:#587073}
+
+button,input,select{font:inherit;color:inherit}
+button,input[type=text],input[type=number],select{border:1px solid #cadad7;border-radius:8px;padding:7px 10px;background:#fff}
+button{cursor:pointer;font-weight:700;font-size:13px;transition:.12s}
+button:hover:not(:disabled){border-color:#006f58;color:#006f58}
+button:disabled{opacity:.48;cursor:default}
+.btn-primary{background:#006f58;color:#fff;border-color:#006f58}
+.btn-primary:hover:not(:disabled){background:#008368;color:#fff;border-color:#008368}
+.btn-danger{background:#fff1f0;color:#b42318;border-color:#f4c7c3}
+.btn-danger:hover:not(:disabled){background:#ffe2df;color:#912018;border-color:#e58b84}
+.btn-soft{background:#edf7f4;color:#075e4d;border-color:#bfe3d8}
+.btn-sm{padding:5px 9px;font-size:12px}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.btn-grid{display:grid;gap:6px}
+
+.photo-list{max-height:66vh;overflow:auto;display:grid;gap:7px;padding-right:2px}
+.photo-item{display:grid;grid-template-columns:56px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid #e1ebe9;border-radius:10px;cursor:pointer;background:#fafcfc}
+.photo-item:hover{border-color:#82c2b2}
+.photo-item.active{border-color:#006f58;background:#e8f6f1;box-shadow:inset 0 0 0 1px #006f58}
+.photo-item img{width:56px;height:42px;object-fit:cover;border-radius:6px;background:#102528}
+.photo-meta{min-width:0}
+.photo-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-ok{background:#daf3e8;color:#06604d}
+.badge-zero{background:#f1f3f4;color:#627578}
+
+.class-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cls-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:2px solid transparent;font-size:12.5px;font-weight:700;cursor:pointer;background:#f3f7f6}
+.cls-pill.active{border-color:#103034;box-shadow:0 0 0 2px #006f5830}
+.cls-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.cls-del{margin-left:2px;font-weight:800;opacity:.6;cursor:pointer}
+.cls-del:hover{opacity:1;color:#c0392b}
+
+.canvas-wrap{position:relative;background:#0f2225;border-radius:10px;overflow:hidden;min-height:420px;display:flex;align-items:center;justify-content:center}
+#editorCanvas{display:block;max-width:100%;max-height:64vh;cursor:crosshair;user-select:none}
+.empty-msg{color:#b4dad0;font-weight:700;padding:30px;text-align:center}
+.sel-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f5faf8;border:1px solid #d5e7e2;border-radius:9px;padding:8px 10px;font-size:12.5px}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-box{background:#f2f8f6;border-radius:10px;padding:9px 8px;text-align:center}
+.stat-box b{display:block;font:800 20px/1.2 Arial;color:#006f58}
+.stat-box span{font-size:11.5px;color:#546c6f}
+
+.model-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.model-btn{padding:9px 8px;text-align:left;border-radius:10px;border:1.5px solid #d2e0dd;background:#fafcfc}
+.model-btn.active{border-color:#006f58;background:#e6f6f0;color:#065343}
+.model-btn small{display:block;font-weight:500;font-size:11px;color:#556e70;margin-top:2px}
+
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:grid;gap:4px;font-size:12px;font-weight:700;color:#334e52}
+.field input,.field select{width:100%}
+
+.prog-wrap{background:#e3ecea;height:10px;border-radius:999px;overflow:hidden}
+.prog-bar{height:100%;width:0%;background:linear-gradient(90deg,#006f58,#23b589);transition:width .3s}
+.log-box{background:#102326;color:#c8f0e2;font:12px/1.45 Consolas,monospace;border-radius:9px;padding:9px;height:150px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.toast{position:fixed;bottom:18px;right:18px;background:#103034;color:#fff;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:700;box-shadow:0 8px 24px #0003;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+
+@media(max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .photo-list{max-height:240px}
+}
+
+.demoRibbon{background:#e5f5ee;border-bottom:1px solid #c3e2d5;color:#11463b;font-size:12.5px}
+.demoRibbonInner{width:min(1440px,96%);margin:auto;padding:7px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.demoRibbonInner b{background:#103034;color:#78dfb6;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px}
+.nav-sub{display:inline-flex;align-items:center;gap:6px;background:#1b454a;border:1px solid #2e666c;color:#e0f7ef;text-decoration:none;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:700}
+.nav-sub:hover{background:#245960}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="brand">MEDE <span>YOLO 학습 스튜디오</span></div>
+    <div class="head-right">
+      <span class="pill" id="gpuPill">GPU 확인 중…</span>
+      <span class="pill" id="modelPill">모델 확인 중…</span>
+      <a class="nav-btn" href="../server/index.html">← 실시간 매대 보기</a>
+      <a class="nav-sub" href="../twin/index.html">매장레이아웃</a>
+      <a class="nav-sub" href="../index.html">데모 포털</a>
+    </div>
+  </div>
+</header>
+<div class="demoRibbon">
+  <div class="demoRibbonInner">
+    <span><b>서버 UI 시연</b> 사진 위 마우스 드래그 라벨링, 자동 박스 따기, 3종 모델 전환, RTX 4060 GPU 학습을 브라우저에서 직접 체험할 수 있습니다.</span>
+    <button type="button" class="btn-soft btn-sm" onclick="window.MEDE_DEMO.resetAll()">시연 초기화</button>
+  </div>
+</div>
+
+<main class="layout">
+  <!-- LEFT: Photos -->
+  <section class="card">
+    <h2>1. 학습 사진 <span class="badge badge-ok" id="photoCountBadge">0장</span></h2>
+    <div class="btn-grid">
+      <button class="btn-primary" id="btnUpload">📁 사진 파일 업로드 (여러 장 가능)</button>
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+      <button class="btn-soft" id="btnCapture">📸 캐논 카메라 현재 화면 추가</button>
+      <button id="btnImportDesktop">🖥️ 바탕화면 ai사진 폴더 불러오기</button>
+    </div>
+    <div class="photo-list" id="photoList"></div>
+  </section>
+
+  <!-- CENTER: Canvas Labeling -->
+  <section class="card">
+    <h2>
+      <span>2. 품목 라벨 확인 · 수정</span>
+      <span class="sub" id="saveStatus">사진을 선택하세요</span>
+    </h2>
+
+    <div class="class-bar" id="classBar"></div>
+    <div class="btn-row">
+      <input type="text" id="newClassInput" placeholder="새 품목명 입력 (예: 레몬, 자몽, 포장팩)" style="flex:1;min-width:180px">
+      <button class="btn-soft btn-sm" id="btnAddClass">+ 품목 추가</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-soft btn-sm" id="btnAutoOne">✨ 이 사진 자동 박스 따기</button>
+      <button class="btn-sm" id="btnAutoAll">✨ 미라벨 전체 자동 따기</button>
+      <label class="sub" style="display:inline-flex;align-items:center;gap:5px">
+        민감도 <input type="range" id="autoConf" min="12" max="60" value="45" style="width:76px;padding:0">
+        <b id="autoConfVal">0.45</b>
+      </label>
+      <button class="btn-danger btn-sm" id="btnClearBoxes">🗑️ 박스 비우기</button>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="empty-msg" id="emptyMsg">왼쪽에서 사진을 올리거나 카메라 화면을 추가하세요.<br>사진 위에서 마우스로 드래그하면 박스가 그려집니다.</div>
+      <canvas id="editorCanvas" hidden></canvas>
+    </div>
+
+    <div class="sel-bar">
+      <span id="editorHint">드래그: 새 박스 그리기 · 박스 클릭: 선택/품목 변경 · 우클릭 또는 Delete: 삭제</span>
+      <div class="btn-row" id="selectedBoxControls" style="display:none">
+        <select id="selectedBoxClass" class="btn-sm"></select>
+        <button class="btn-danger btn-sm" id="btnDeleteSelected">선택 박스 삭제</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Model & Training -->
+  <section class="card">
+    <h2>3. 실시간 추론 모델</h2>
+    <div class="model-toggle">
+      <button class="model-btn" id="btnUseFloorplan" style="grid-column:1/-1">
+        <b>평면도 전체 51종 YOLO26s</b>
+        <small id="floorplanMetaText">아직 학습 전</small>
+      </button>
+      <button class="model-btn" id="btnUseCustom">
+        <b>기존 커스텀 YOLO</b>
+        <small id="customMetaText">아직 학습 전</small>
+      </button>
+      <button class="model-btn" id="btnUseYoloe">
+        <b>YOLOE 기본</b>
+        <small>학습 전 범용 오픈어휘</small>
+      </button>
+    </div>
+
+    <h2 style="margin-top:6px">4. YOLO GPU 학습</h2>
+    <div class="stat-grid">
+      <div class="stat-box"><b id="stPhotos">0</b><span>전체 사진</span></div>
+      <div class="stat-box"><b id="stLabeled">0</b><span>라벨 완료</span></div>
+      <div class="stat-box"><b id="stBoxes">0</b><span>총 박스</span></div>
+    </div>
+    <div class="sub" id="classSummary">품목별 박스: -</div>
+
+    <div class="field-row">
+      <label class="field">Epoch 수
+        <input type="number" id="inEpochs" value="50" min="5" max="300">
+      </label>
+      <label class="field">이미지 크기
+        <select id="inImgsz">
+          <option value="640" selected>640 (빠름)</option>
+          <option value="800">800 (균형)</option>
+          <option value="960">960 (작은 상품)</option>
+        </select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">배치 크기
+        <select id="inBatch">
+          <option value="2">2</option>
+          <option value="4" selected>4 (RTX 4060 권장)</option>
+          <option value="8">8</option>
+        </select>
+      </label>
+      <label class="field">기반 모델
+        <select id="inBase">
+          <option value="yolo26s.pt">YOLO26s 신규 학습</option>
+          <option value="custom">기존 best.pt 이어서</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btnStartTrain" style="flex:1;padding:10px">🚀 YOLO 학습 시작</button>
+      <button class="btn-danger" id="btnStopTrain" style="display:none;padding:10px">⏹ 중단</button>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <b id="trainStageText">대기 중</b>
+        <span id="trainMetricText">0%</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-bar" id="progBar"></div></div>
+    </div>
+
+    <div class="log-box" id="logBox">준비 완료. 사진을 올리고 라벨을 확인한 뒤 학습을 시작하세요.</div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLORS = ['#00b884','#f59e0b','#ef4444','#3b82f6','#a855f7','#ec4899','#14b8a6','#eab308'];
+const colorOf = idx => COLORS[idx % COLORS.length];
+
+let state = {
+  classes: ['상품'],
+  photos: [],
+  activePhotoId: null,
+  activeClassId: 0,
+  selectedBoxIdx: -1,
+  boxes: [],
+  img: null,
+  drawing: false,
+  dragStart: null,
+  dragCur: null,
+  training: false,
+  customReady: false,
+};
+
+const cv = $('editorCanvas'), ctx = cv.getContext('2d');
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+async function api(url, opts = {}) {
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+
+function renderClasses() {
+  const bar = $('classBar');
+  bar.innerHTML = '';
+  state.classes.forEach((name, idx) => {
+    const pill = document.createElement('div');
+    pill.className = 'cls-pill' + (idx === state.activeClassId ? ' active' : '');
+    pill.innerHTML = `<span class="cls-dot" style="background:${colorOf(idx)}"></span><span>${name}</span>` +
+      (state.classes.length > 1 ? `<span class="cls-del" title="삭제">×</span>` : '');
+    pill.onclick = (e) => {
+      if (e.target.classList.contains('cls-del')) {
+        removeClass(idx);
+        return;
+      }
+      state.activeClassId = idx;
+      renderClasses();
+    };
+    bar.appendChild(pill);
+  });
+
+  const sel = $('selectedBoxClass');
+  sel.innerHTML = '';
+  state.classes.forEach((name, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+}
+
+async function addClass() {
+  const val = $('newClassInput').value.trim();
+  if (!val) return;
+  if (state.classes.includes(val)) { toast('이미 있는 품목명입니다.'); return; }
+  const next = [...state.classes, val];
+  const res = await api('/yolo/classes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ classes: next }),
+  });
+  state.classes = res.classes;
+  state.activeClassId = state.classes.length - 1;
+  $('newClassInput').value = '';
+  renderClasses();
+  draw();
+  refreshStatus();
+  toast('품목 추가: ' + val);
+}
+
+async function removeClass(idx) {
+  if (state.classes.length <= 1) return;
+  const next = state.classes.filter((_, i) => i !== idx);
+  const res = await api('/yolo/classes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ classes: next }),
+  });
+  state.classes = res.classes;
+  if (state.activeClassId >= state.classes.length) state.activeClassId = 0;
+  renderClasses();
+  await loadPhotos(state.activePhotoId);
+  refreshStatus();
+}
+
+function renderPhotoList() {
+  const list = $('photoList');
+  $('photoCountBadge').textContent = state.photos.length + '장';
+  list.innerHTML = '';
+  if (!state.photos.length) {
+    list.innerHTML = '<div class="sub" style="padding:12px;text-align:center">등록된 사진이 없습니다.</div>';
+    return;
+  }
+  state.photos.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'photo-item' + (p.id === state.activePhotoId ? ' active' : '');
+    const cnt = (p.boxes || []).length;
+    row.innerHTML = `
+      <img src="${window.MEDE_DEMO.photoUrl(p)}" loading="lazy">
+      <div class="photo-meta">
+        <div class="photo-name" title="${p.name}">${p.name}</div>
+        <span class="badge ${cnt > 0 ? 'badge-ok' : 'badge-zero'}">${cnt > 0 ? '라벨 ' + cnt + '개' : '미라벨'}</span>
+      </div>
+      <button class="btn-danger btn-sm" title="삭제">×</button>
+    `;
+    row.onclick = (e) => {
+      if (e.target.tagName === 'BUTTON') {
+        deletePhoto(p.id);
+        return;
+      }
+      selectPhoto(p.id);
+    };
+    list.appendChild(row);
+  });
+}
+
+async function deletePhoto(pid) {
+  await api('/yolo/photo/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: pid }),
+  });
+  if (state.activePhotoId === pid) {
+    state.activePhotoId = null;
+    state.img = null;
+    state.boxes = [];
+    cv.hidden = true;
+    $('emptyMsg').hidden = false;
+  }
+  await loadPhotos(state.activePhotoId);
+  refreshStatus();
+}
+
+async function selectPhoto(pid) {
+  const p = state.photos.find(x => x.id === pid);
+  if (!p) return;
+  state.activePhotoId = pid;
+  state.boxes = (p.boxes || []).map(b => ({ ...b }));
+  state.selectedBoxIdx = -1;
+  updateSelectedControls();
+  renderPhotoList();
+  $('saveStatus').textContent = p.name + ' (' + state.boxes.length + '개 박스)';
+
+  const im = new Image();
+  im.onload = () => {
+    state.img = im;
+    cv.width = im.naturalWidth;
+    cv.height = im.naturalHeight;
+    cv.hidden = false;
+    $('emptyMsg').hidden = true;
+    draw();
+  };
+  im.src = window.MEDE_DEMO.photoUrl(p);
+}
+
+function updateSelectedControls() {
+  const wrap = $('selectedBoxControls');
+  if (state.selectedBoxIdx >= 0 && state.selectedBoxIdx < state.boxes.length) {
+    wrap.style.display = 'flex';
+    $('selectedBoxClass').value = String(state.boxes[state.selectedBoxIdx].cls || 0);
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function draw() {
+  if (!state.img) return;
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(state.img, 0, 0, w, h);
+
+  const lw = Math.max(2, Math.round(w / 320));
+  const fs = Math.max(14, Math.round(w / 52));
+
+  state.boxes.forEach((b, idx) => {
+    const x = b.x1 * w, y = b.y1 * h, bw = (b.x2 - b.x1) * w, bh = (b.y2 - b.y1) * h;
+    const col = colorOf(b.cls || 0);
+    const isSel = idx === state.selectedBoxIdx;
+    ctx.lineWidth = isSel ? lw * 1.8 : lw;
+    ctx.strokeStyle = isSel ? '#ffffff' : col;
+    ctx.fillStyle = col + (isSel ? '44' : '22');
+    ctx.fillRect(x, y, bw, bh);
+    ctx.strokeRect(x, y, bw, bh);
+    if (isSel) {
+      ctx.lineWidth = lw;
+      ctx.strokeStyle = col;
+      ctx.strokeRect(x + lw, y + lw, Math.max(1, bw - lw * 2), Math.max(1, bh - lw * 2));
+    }
+
+    const label = `${idx + 1}. ${state.classes[b.cls] || '상품'}`;
+    ctx.font = `bold ${fs}px "Malgun Gothic", sans-serif`;
+    const tw = ctx.measureText(label).width + 10;
+    const th = fs + 8;
+    const ly = Math.max(0, y - th);
+    ctx.fillStyle = col;
+    ctx.fillRect(x, ly, tw, th);
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'top';
+    ctx.fillText(label, x + 5, ly + 4);
+  });
+
+  if (state.drawing && state.dragStart && state.dragCur) {
+    const x1 = Math.min(state.dragStart.x, state.dragCur.x) * w;
+    const y1 = Math.min(state.dragStart.y, state.dragCur.y) * h;
+    const bw = Math.abs(state.dragCur.x - state.dragStart.x) * w;
+    const bh = Math.abs(state.dragCur.y - state.dragStart.y) * h;
+    const col = colorOf(state.activeClassId);
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = lw * 1.2;
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col + '33';
+    ctx.fillRect(x1, y1, bw, bh);
+    ctx.strokeRect(x1, y1, bw, bh);
+    ctx.setLineDash([]);
+  }
+}
+
+function normPt(ev) {
+  const r = cv.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)),
+    y: Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)),
+  };
+}
+
+function hitBox(pt) {
+  let best = -1, bestArea = 999;
+  state.boxes.forEach((b, i) => {
+    if (pt.x >= b.x1 && pt.x <= b.x2 && pt.y >= b.y1 && pt.y <= b.y2) {
+      const a = (b.x2 - b.x1) * (b.y2 - b.y1);
+      if (a < bestArea) { bestArea = a; best = i; }
+    }
+  });
+  return best;
+}
+
+async function saveBoxes() {
+  if (!state.activePhotoId) return;
+  $('saveStatus').textContent = '저장 중…';
+  try {
+    const res = await api('/yolo/save-labels', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: state.activePhotoId, boxes: state.boxes }),
+    });
+    const p = state.photos.find(x => x.id === state.activePhotoId);
+    if (p) p.boxes = res.photo.boxes;
+    state.boxes = res.photo.boxes.map(b => ({ ...b }));
+    $('saveStatus').textContent = `자동 저장됨 (${state.boxes.length}개 박스)`;
+    renderPhotoList();
+    updateStats(res.dataset);
+    draw();
+  } catch (e) {
+    $('saveStatus').textContent = '저장 실패: ' + e.message;
+  }
+}
+
+cv.addEventListener('mousedown', ev => {
+  if (!state.img || ev.button !== 0) return;
+  const pt = normPt(ev);
+  state.drawing = true;
+  state.dragStart = pt;
+  state.dragCur = pt;
+});
+
+window.addEventListener('mousemove', ev => {
+  if (!state.drawing) return;
+  state.dragCur = normPt(ev);
+  draw();
+});
+
+window.addEventListener('mouseup', async ev => {
+  if (!state.drawing) return;
+  state.drawing = false;
+  const end = normPt(ev);
+  const dx = Math.abs(end.x - state.dragStart.x);
+  const dy = Math.abs(end.y - state.dragStart.y);
+  if (dx < 0.008 && dy < 0.008) {
+    state.selectedBoxIdx = hitBox(end);
+    updateSelectedControls();
+    draw();
+    return;
+  }
+  state.boxes.push({
+    cls: state.activeClassId,
+    x1: Math.min(state.dragStart.x, end.x),
+    y1: Math.min(state.dragStart.y, end.y),
+    x2: Math.max(state.dragStart.x, end.x),
+    y2: Math.max(state.dragStart.y, end.y),
+  });
+  state.selectedBoxIdx = state.boxes.length - 1;
+  updateSelectedControls();
+  draw();
+  await saveBoxes();
+});
+
+cv.addEventListener('contextmenu', async ev => {
+  ev.preventDefault();
+  if (!state.img) return;
+  const idx = hitBox(normPt(ev));
+  if (idx >= 0) {
+    state.boxes.splice(idx, 1);
+    state.selectedBoxIdx = -1;
+    updateSelectedControls();
+    draw();
+    await saveBoxes();
+  }
+});
+
+window.addEventListener('keydown', async ev => {
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && document.activeElement.tagName !== 'INPUT') {
+    if (state.selectedBoxIdx >= 0) {
+      state.boxes.splice(state.selectedBoxIdx, 1);
+      state.selectedBoxIdx = -1;
+      updateSelectedControls();
+      draw();
+      await saveBoxes();
+    }
+  }
+});
+
+$('selectedBoxClass').onchange = async () => {
+  if (state.selectedBoxIdx < 0) return;
+  state.boxes[state.selectedBoxIdx].cls = Number($('selectedBoxClass').value);
+  draw();
+  await saveBoxes();
+};
+
+$('btnDeleteSelected').onclick = async () => {
+  if (state.selectedBoxIdx < 0) return;
+  state.boxes.splice(state.selectedBoxIdx, 1);
+  state.selectedBoxIdx = -1;
+  updateSelectedControls();
+  draw();
+  await saveBoxes();
+};
+
+$('btnClearBoxes').onclick = async () => {
+  if (!state.activePhotoId) return;
+  state.boxes = [];
+  state.selectedBoxIdx = -1;
+  updateSelectedControls();
+  draw();
+  await saveBoxes();
+};
+
+$('autoConf').oninput = () => {
+  $('autoConfVal').textContent = (Number($('autoConf').value) / 100).toFixed(2);
+};
+
+$('btnAddClass').onclick = addClass;
+$('newClassInput').onkeydown = e => { if (e.key === 'Enter') addClass(); };
+
+$('btnUpload').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async () => {
+  const files = [...$('fileInput').files];
+  if (!files.length) return;
+  let lastId = null;
+  for (const f of files) {
+    try {
+      const res = await api('/yolo/upload?filename=' + encodeURIComponent(f.name), {
+        method: 'POST',
+        body: f,
+      });
+      lastId = res.photo.id;
+    } catch (e) { toast(f.name + ': ' + e.message); }
+  }
+  $('fileInput').value = '';
+  await loadPhotos(lastId);
+  refreshStatus();
+  toast(files.length + '장 업로드 완료');
+};
+
+$('btnCapture').onclick = async () => {
+  try {
+    const res = await api('/yolo/capture-frame', { method: 'POST' });
+    await loadPhotos(res.photo.id);
+    refreshStatus();
+    toast('카메라 현재 화면 추가 완료');
+  } catch (e) { toast('카메라 캡처 실패: ' + e.message); }
+};
+
+$('btnImportDesktop').onclick = async () => {
+  try {
+    const res = await api('/yolo/import-desktop', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: 'desktop' }),
+    });
+    const pick = res.added?.[0]?.id || state.activePhotoId;
+    await loadPhotos(pick);
+    refreshStatus();
+    toast(`바탕화면 ai사진 ${res.addedCount}장 추가 (중복 ${res.skippedCount}장 제외)`);
+  } catch (e) { toast('불러오기 실패: ' + e.message); }
+};
+
+$('btnAutoOne').onclick = async () => {
+  if (!state.activePhotoId) { toast('먼저 사진을 선택하세요.'); return; }
+  $('btnAutoOne').disabled = true;
+  try {
+    const res = await api('/yolo/autolabel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: state.activePhotoId,
+        targetClassId: state.activeClassId,
+        conf: Number($('autoConf').value) / 100,
+      }),
+    });
+    const u = res.updated[0];
+    if (u) {
+      state.boxes = u.boxes.map(b => ({ ...b }));
+      const p = state.photos.find(x => x.id === state.activePhotoId);
+      if (p) p.boxes = u.boxes;
+      renderPhotoList();
+      updateStats(res.dataset);
+      draw();
+      toast(`자동 박스 ${u.boxCount}개 생성 완료`);
+    }
+  } catch (e) { toast('자동 라벨 실패: ' + e.message); }
+  finally { $('btnAutoOne').disabled = false; }
+};
+
+$('btnAutoAll').onclick = async () => {
+  $('btnAutoAll').disabled = true;
+  try {
+    const res = await api('/yolo/autolabel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        allUnlabeled: true,
+        targetClassId: state.activeClassId,
+        conf: Number($('autoConf').value) / 100,
+      }),
+    });
+    await loadPhotos(state.activePhotoId);
+    updateStats(res.dataset);
+    toast(`미라벨 사진 ${res.updated.length}장 자동 박스 생성 완료`);
+  } catch (e) { toast('자동 라벨 실패: ' + e.message); }
+  finally { $('btnAutoAll').disabled = false; }
+};
+
+$('btnUseFloorplan').onclick = async () => {
+  try {
+    await api('/yolo/select-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'floorplan' }),
+    });
+    refreshStatus();
+    toast('평면도 전체 51종 YOLO26s 모델로 전환했습니다.');
+  } catch (e) { toast(e.message); }
+};
+
+$('btnUseYoloe').onclick = async () => {
+  try {
+    await api('/yolo/select-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'yoloe' }),
+    });
+    refreshStatus();
+    toast('YOLOE 기본 오픈어휘 모델로 전환했습니다.');
+  } catch (e) { toast(e.message); }
+};
+
+$('btnUseCustom').onclick = async () => {
+  try {
+    await api('/yolo/select-model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'custom' }),
+    });
+    refreshStatus();
+    toast('내 커스텀 YOLO 모델로 전환했습니다.');
+  } catch (e) { toast(e.message); }
+};
+
+$('btnStartTrain').onclick = async () => {
+  try {
+    await api('/yolo/train', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        epochs: Number($('inEpochs').value),
+        imgsz: Number($('inImgsz').value),
+        batch: Number($('inBatch').value),
+        base: $('inBase').value,
+      }),
+    });
+    toast('RTX 4060 GPU에서 YOLO 학습을 시작했습니다!');
+    refreshStatus();
+  } catch (e) { toast('학습 시작 불가: ' + e.message); }
+};
+
+$('btnStopTrain').onclick = async () => {
+  await api('/yolo/train/stop', { method: 'POST' });
+  toast('현재 Epoch 종료 후 중단합니다.');
+};
+
+function updateStats(ds) {
+  if (!ds) return;
+  $('stPhotos').textContent = ds.totalPhotos;
+  $('stLabeled').textContent = ds.labeledPhotos;
+  $('stBoxes').textContent = ds.totalBoxes;
+  const parts = Object.entries(ds.perClassBoxes || {}).map(([k, v]) => `${k} ${v}개`);
+  $('classSummary').textContent = '품목별 박스: ' + (parts.join(' · ') || '-');
+}
+
+function updateTrainUI(tr) {
+  if (!tr) return;
+  state.training = !!tr.running;
+  $('btnStartTrain').disabled = state.training;
+  $('btnStopTrain').style.display = state.training ? 'inline-block' : 'none';
+  $('progBar').style.width = (tr.progress || 0) + '%';
+
+  const map50 = tr.metrics?.['metrics/mAP50(B)'];
+  const stageMap = {
+    idle: '대기 중',
+    preparing: '데이터셋 준비 중…',
+    training: `학습 중 (Epoch ${tr.epoch}/${tr.epochs})`,
+    done: '학습 완료 · 실시간 모델 자동 적용됨!',
+    error: '오류: ' + (tr.error || ''),
+  };
+  $('trainStageText').textContent = stageMap[tr.stage] || tr.stage;
+  $('trainMetricText').textContent = (tr.progress || 0) + '%' + (map50 != null ? ` · mAP50 ${(map50 * 100).toFixed(1)}%` : '');
+
+  if (tr.logs && tr.logs.length) {
+    const lb = $('logBox');
+    lb.textContent = tr.logs.join('\n');
+    lb.scrollTop = lb.scrollHeight;
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const st = await api('/yolo/status');
+    const g = st.gpu || {};
+    $('gpuPill').textContent = g.cuda
+      ? `${g.name.replace('NVIDIA GeForce ', '')} · VRAM ${(g.usedMb / 1024).toFixed(1)}/${(g.totalMb / 1024).toFixed(1)}GB`
+      : 'CPU 모드';
+    $('modelPill').textContent = st.activeModelLabel;
+
+    state.customReady = !!st.customReady;
+    $('btnUseFloorplan').classList.toggle('active', st.activeModel === 'floorplan');
+    $('btnUseFloorplan').disabled = !st.floorplanReady;
+    $('btnUseYoloe').classList.toggle('active', st.activeModel === 'yoloe');
+    $('btnUseCustom').classList.toggle('active', st.activeModel === 'custom');
+    $('btnUseCustom').disabled = !st.customReady;
+
+    if (st.floorplanMeta) {
+      const fm = st.floorplanMeta.metrics || {};
+      const m50 = fm.mAP50;
+      const nCls = (st.floorplanMeta.classes || []).length || 51;
+      $('floorplanMetaText').textContent = `${nCls}종` +
+        (m50 != null ? ` · mAP50 ${(m50 * 100).toFixed(1)}% · P ${(fm.precision * 100).toFixed(0)}%` : '');
+    } else {
+      $('floorplanMetaText').textContent = '아직 학습 전';
+    }
+
+    if (st.customMeta) {
+      const m50 = st.customMeta.metrics?.['metrics/mAP50(B)'];
+      $('customMetaText').textContent = `${st.customMeta.trainedAt?.slice(5, 16) || '완료'}` +
+        (m50 != null ? ` · mAP50 ${(m50 * 100).toFixed(0)}%` : '');
+    } else {
+      $('customMetaText').textContent = '아직 학습 전';
+    }
+
+    updateStats(st.dataset);
+    updateTrainUI(st.train);
+  } catch {}
+}
+
+async function loadPhotos(selectId = null) {
+  const res = await api('/yolo/photos');
+  state.classes = res.classes;
+  state.photos = res.photos;
+  renderClasses();
+  renderPhotoList();
+  const pick = selectId && state.photos.some(p => p.id === selectId)
+    ? selectId
+    : (state.activePhotoId && state.photos.some(p => p.id === state.activePhotoId)
+      ? state.activePhotoId
+      : (state.photos[0]?.id || null));
+  if (pick) await selectPhoto(pick);
+}
+
+(async () => {
+  await loadPhotos();
+  await refreshStatus();
+  setInterval(refreshStatus, 2500);
+})();
+</script>
+</body>
+</html>
